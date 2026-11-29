@@ -620,6 +620,13 @@
     #invoice-print-area * {
       letter-spacing: normal;
     }
+    #invoice-print-area {
+      box-sizing: border-box;
+      word-break: normal;
+      overflow-wrap: normal; /* never break-word: html2canvas would split Thai vowels/tone marks */
+      line-break: auto;
+    }
+    .items-table { table-layout: fixed; }
 
         .header-row {
       display: grid;
@@ -921,7 +928,7 @@
       color: #0f172a;
       line-height: 1.35;
       margin-bottom: 2px;
-      word-break: break-word;
+      word-break: normal;
     }
     .sig-title {
       font-size: 10px;
@@ -934,7 +941,7 @@
       font-size: 9.5px;
       color: #64748b;
       line-height: 1.35;
-      word-break: break-word;
+      word-break: normal;
     }
 
     /* Compact QR Box */
@@ -1044,12 +1051,12 @@
         <input type="text" id="inputDate" value="15 พฤศจิกายน 2569" oninput="updateReceiptData()">
       </div>
       <div class="form-group" id="formGroupValidity">
-        <label style="color: #f59e0b; font-weight: 700;">⏱️ ระยะเวลายืนยันราคา (Quotation Validity)</label>
+        <label style="color: #f59e0b; font-weight: 700;">⏱️ ระยะเวลายืนราคา (Quotation Validity)</label>
         <select id="inputValidityDays" onchange="updateReceiptData()" style="width: 100%; padding: 7px 10px; background: #0f172a; border: 1px solid #f59e0b; border-radius: 6px; color: #fef3c7; font-size: 13px; font-weight: 600;">
-          <option value="ยืนยันราคาพิเศษ 3 วัน" selected>3 วัน (เร่งการตัดสินใจ - ราคาโปรพิเศษ แนะนำ)</option>
-          <option value="ยืนยันราคา 7 วัน">7 วัน (มาตรฐานทั่วไป)</option>
-          <option value="ยืนยันราคา 15 วัน">15 วัน (โครงการใหญ่ B2B)</option>
-          <option value="ยืนยันราคา 24 ชั่วโมง">24 ชั่วโมง (Flash Offer)</option>
+          <option value="ยืนราคาพิเศษ 3 วัน" selected>3 วัน (เร่งการตัดสินใจ - ราคาโปรพิเศษ แนะนำ)</option>
+          <option value="ยืนราคา 7 วัน">7 วัน (มาตรฐานทั่วไป)</option>
+          <option value="ยืนราคา 15 วัน">15 วัน (โครงการใหญ่ B2B)</option>
+          <option value="ยืนราคา 24 ชั่วโมง">24 ชั่วโมง (Flash Offer)</option>
           <option value="กำหนดชำระภายใน 3 วันทำการ">ภายใน 3 วันทำการ</option>
         </select>
       </div>
@@ -1211,7 +1218,7 @@
 
       <div class="form-group">
         <label id="lblPaymentMethod">ช่องทางชำระเงิน / ธนาคารที่เลือก</label>
-        <input type="text" id="inputPaymentMethod" value="โอนผ่านบัญชีธนาคาร เกียรตินาคินภัทร (KKP) เลขที่ 2061291340" oninput="updateReceiptData()">
+        <input type="text" id="inputPaymentMethod" value="โอนเงินเข้าบัญชีธนาคาร (Bank Transfer)" oninput="updateReceiptData()">
       </div>
       <div class="form-group">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
@@ -1588,7 +1595,7 @@
         shortName: 'เกียรตินาคินภัทร (KKP)',
         accountNo: '2061291340',
         accountName: 'มานพ ฤาชุตกุล',
-        methodText: 'โอนผ่านบัญชีธนาคาร เกียรตินาคินภัทร (KKP) เลขที่ 2061291340'
+        methodText: 'โอนเงินเข้าบัญชีธนาคาร (Bank Transfer)'
       },
       SCB: {
         key: 'SCB',
@@ -1596,7 +1603,7 @@
         shortName: 'ไทยพาณิชย์ (SCB)',
         accountNo: '0472673099',
         accountName: 'มานพ ฤาชุตกุล',
-        methodText: 'โอนผ่านบัญชีธนาคาร ไทยพาณิชย์ (SCB) เลขที่ 0472673099'
+        methodText: 'โอนเงินเข้าบัญชีธนาคาร (Bank Transfer)'
       }
     };
     let currentBankKey = 'KKP';
@@ -1649,6 +1656,14 @@
       }
     }
 
+    function applyDocNoPrefix(prefix) {
+      const el = document.getElementById('inputReceiptNo');
+      if (!el) return;
+      const v = (el.value || '').trim();
+      const m = v.match(/^(QT|DP|RE|QUOTATION|DEPOSIT|RECEIPT|INV)-(.+)$/i);
+      el.value = m ? `${prefix}-${m[2]}` : (v ? `${prefix}-${v}` : getAutoReceiptNo(prefix));
+    }
+
     function switchDocumentType(type) {
       currentDocType = type;
       document.getElementById('tabQuotation').classList.remove('active');
@@ -1675,7 +1690,7 @@
         const refLbl = document.getElementById('dispRefLabel'); if (refLbl) refLbl.textContent = 'กำหนดยืนราคา:';
         subEl.textContent = 'QUOTATION (NON-VAT)';
         badgeEl.className = 'badge-status badge-quotation';
-        badgeEl.textContent = document.getElementById('inputValidityDays')?.value || 'ยืนยันราคาพิเศษ 3 วัน';
+        badgeEl.textContent = document.getElementById('inputValidityDays')?.value || 'ยืนราคาพิเศษ 3 วัน';
         clientLabel.textContent = 'เรียน (ATTN TO)';
         payLabel.textContent = 'เงื่อนไขการชำระเงิน (PAYMENT TERMS)';
         receiverRole.textContent = 'ผู้ออกใบเสนอราคา (SalesDesk AI)';
@@ -1685,9 +1700,7 @@
         if (rowTotalProject) rowTotalProject.style.display = 'none';
         if (rowDeduct) rowDeduct.style.display = 'none';
         if (rowRemaining) rowRemaining.style.display = 'none';
-        if (document.getElementById('inputReceiptNo').value.startsWith('RE-') || document.getElementById('inputReceiptNo').value.startsWith('DP-')) {
-          document.getElementById('inputReceiptNo').value = 'QT-' + document.getElementById('inputReceiptNo').value.slice(3);
-        }
+        applyDocNoPrefix('QT');
       } else if (type === 'DEPOSIT') {
         document.getElementById('tabDeposit').classList.add('active');
         titleEl.textContent = 'ใบรับเงินมัดจำ';
@@ -1697,7 +1710,7 @@
         badgeEl.textContent = 'รับชำระเงินมัดจำแล้ว';
         clientLabel.textContent = 'ได้รับเงินมัดจำจาก (CUSTOMER)';
         payLabel.textContent = 'รายละเอียดการรับเงินมัดจำ (DEPOSIT DETAILS)';
-        receiverRole.textContent = 'ผู้รับเงินมัดจำ / ผู้มีอำนาจ (SalesDesk AI)';
+        receiverRole.textContent = 'ผู้รับเงินมัดจำ / ผู้มีอำนาจลงนาม (SalesDesk AI)';
         footerNote.innerHTML = 'ได้รับเงินมัดจำเรียบร้อยแล้ว ทีมงานจะเริ่มดำเนินงานทันที และส่งมอบงานให้ตรวจสอบภายใน 24-48 ชม. ครับ ';
         netTotalLabel.textContent = 'ยอดรับชำระมัดจำสุทธิ:';
         bahtLabel.textContent = 'จำนวนเงินมัดจำ (ตัวอักษร):';
@@ -1726,9 +1739,7 @@
           if (depInput) depInput.value = auto50;
         }
 
-        if (document.getElementById('inputReceiptNo').value.startsWith('QT-') || document.getElementById('inputReceiptNo').value.startsWith('RE-')) {
-          document.getElementById('inputReceiptNo').value = 'DP-' + document.getElementById('inputReceiptNo').value.slice(3);
-        }
+        applyDocNoPrefix('DP');
       } else {
         document.getElementById('tabReceipt').classList.add('active');
         titleEl.textContent = 'ใบเสร็จรับเงิน';
@@ -1745,9 +1756,7 @@
         if (rowTotalProject) rowTotalProject.style.display = 'none';
         if (rowDeduct) rowDeduct.style.display = 'none';
         if (rowRemaining) rowRemaining.style.display = 'none';
-        if (document.getElementById('inputReceiptNo').value.startsWith('QT-') || document.getElementById('inputReceiptNo').value.startsWith('DP-')) {
-          document.getElementById('inputReceiptNo').value = 'RE-' + document.getElementById('inputReceiptNo').value.slice(3);
-        }
+        applyDocNoPrefix('RE');
       }
       updateReceiptData();
     }
@@ -2317,9 +2326,9 @@
       }
 
       if (currentDocType === 'QUOTATION') {
-        const valBadge = document.getElementById('inputValidityDays')?.value || 'ยืนยันราคาพิเศษ 3 วัน';
+        const valBadge = document.getElementById('inputValidityDays')?.value || 'ยืนราคาพิเศษ 3 วัน';
         const badgeEl = document.getElementById('dispBadge'); if (badgeEl) badgeEl.textContent = valBadge;
-        document.getElementById('dispRefNo').textContent = valBadge;
+        document.getElementById('dispRefNo').textContent = valBadge.replace(/^ยืนราคา(พิเศษ)?\s*/, '') + (/^ยืนราคา/.test(valBadge) ? ' นับจากวันที่ออกเอกสาร' : '');
         const refLbl = document.getElementById('dispRefLabel');
         if (refLbl) refLbl.textContent = 'กำหนดยืนราคา:';
       } else {
@@ -2339,7 +2348,7 @@
         if (currentDocType === 'QUOTATION') {
           payBody.innerHTML = `<strong>การชำระเงิน:</strong> ชำระมัดจำเพื่อเริ่มงาน หรือชำระเต็มจำนวน<br><strong>ธนาคาร:</strong> ${escapeHtml(bank.name)}<br><strong>เลขที่บัญชี:</strong> <span style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #1e3a8a;">${escapeHtml(bank.accountNo)}</span> (${escapeHtml(bank.accountName)})<br><strong>กำหนดส่งมอบงาน:</strong> 24–48 ชม. หลังได้รับข้อมูล`;
         } else if (currentDocType === 'DEPOSIT') {
-          payBody.innerHTML = `<strong>ช่องทางชำระ:</strong> ${escapeHtml(paymentMethod)}<br><strong>เข้าบัญชี:</strong> ${escapeHtml(bank.name)}<br><strong>เลขที่บัญชี:</strong> <span style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #047857;">${escapeHtml(bank.accountNo)}</span> (${escapeHtml(bank.accountName)})<br><strong>ยอดเงินมัดจำที่รับชำระ:</strong> <span style="font-size: 13px; font-weight: 800; color: #059669;">${fmtDeposit} บาท</span> (คงเหลือชำระวันส่งมอบ: ${fmtRemaining} บาท)<br><strong>สถานะ:</strong> รับชำระเงินมัดจำเรียบร้อย และเริ่มจัดทำระบบทันที`;
+          payBody.innerHTML = `<strong>ช่องทางชำระ:</strong> ${escapeHtml(paymentMethod)}<br><strong>เข้าบัญชี:</strong> ${escapeHtml(bank.name)}<br><strong>เลขที่บัญชี:</strong> <span style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #047857;">${escapeHtml(bank.accountNo)}</span> (${escapeHtml(bank.accountName)})<br><strong>ยอดเงินมัดจำที่รับชำระ:</strong> <span style="font-size: 13px; font-weight: 800; color: #059669;">${fmtDeposit} บาท</span> (คงเหลือชำระวันส่งมอบ: ${fmtRemaining} บาท)<br><strong>สถานะ:</strong> ได้รับเงินมัดจำเรียบร้อยแล้ว เริ่มดำเนินงานทันที`;
         } else {
           payBody.innerHTML = `<strong>ช่องทางชำระ:</strong> ${escapeHtml(paymentMethod)}<br><strong>เข้าบัญชี:</strong> ${escapeHtml(bank.name)}<br><strong>เลขที่บัญชี:</strong> <span style="font-family: monospace; font-size: 13.5px; font-weight: 700; color: #1e3a8a;">${escapeHtml(bank.accountNo)}</span> (${escapeHtml(bank.accountName)})<br><strong>สถานะ:</strong> ยอดเงินเข้าบัญชีสมบูรณ์เรียบร้อย`;
         }
@@ -2358,7 +2367,7 @@
       document.getElementById('inputPhone').value = '';
       document.getElementById('inputAddress').value = '';
       if (document.getElementById('inputValidityDays')) {
-        document.getElementById('inputValidityDays').value = 'ยืนยันราคาพิเศษ 3 วัน';
+        document.getElementById('inputValidityDays').value = 'ยืนราคาพิเศษ 3 วัน';
       }
 
       setOverallDiscount(0, 'percent');
@@ -2664,8 +2673,31 @@
       const cleanDocNo = receiptNo.replace(/[^a-zA-Z0-9-]/g, '');
       const safeFilename = `${prefix}_${cleanDocNo}.pdf`;
 
+      // Scroll to top so html2canvas never offsets/clips the capture area
+      const prevScrollX = window.scrollX, prevScrollY = window.scrollY;
+      window.scrollTo(0, 0);
+
+      // Thai has no spaces between words: html2canvas mis-positions wrapped Thai lines
+      // (overlapping/clipped text). Split Thai text into word-level spans in the cloned DOM.
+      const segmentThaiForCanvas = (doc) => {
+        if (typeof Intl === 'undefined' || !Intl.Segmenter) return;
+        const seg = new Intl.Segmenter('th', { granularity: 'word' });
+        doc.querySelectorAll('#invoice-print-area').forEach(root => {
+          root.style.boxShadow = 'none';
+          root.style.borderRadius = '0';
+          const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          const nodes = [];
+          while (walker.nextNode()) nodes.push(walker.currentNode);
+          nodes.forEach(n => {
+            if (!/[\u0E00-\u0E7F]/.test(n.nodeValue)) return;
+            // Insert zero-width spaces between Thai words = safe line-break opportunities
+            n.nodeValue = Array.from(seg.segment(n.nodeValue), x => x.segment).join('\u200B');
+          });
+        });
+      };
+
       const opt = {
-        margin:       [3, 5, 3, 5],
+        margin:       [4, 6, 4, 6],
         filename:     safeFilename,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { 
@@ -2673,7 +2705,10 @@
           useCORS: true, 
           logging: false,
           letterRendering: false,
-          windowWidth: 790
+          scrollX: 0,
+          scrollY: 0,
+          backgroundColor: '#ffffff',
+          onclone: segmentThaiForCanvas
         },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: ['avoid-all'] }
@@ -2681,6 +2716,7 @@
 
       try {
         await html2pdf().set(opt).from(element).save();
+        window.scrollTo(prevScrollX, prevScrollY);
         if (btn) {
           btn.innerHTML = '✅ ดาวน์โหลดสำเร็จ!';
           setTimeout(() => {
@@ -2690,6 +2726,7 @@
         }
       } catch (err) {
         console.error('PDF error:', err);
+        window.scrollTo(prevScrollX, prevScrollY);
         window.print();
         if (btn) {
           btn.innerHTML = '⬇️ ดาวน์โหลด PDF ส่งใน LINE';

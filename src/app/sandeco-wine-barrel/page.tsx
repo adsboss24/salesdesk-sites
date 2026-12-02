@@ -35,8 +35,8 @@ import { pushToDataLayer } from '@/lib/gtm';
 
 // Brand & Contact Constants
 const BRAND_NAME = 'บจก. ซันเดโก (ประเทศไทย)';
-const PHONE_1_DISPLAY = '086-026-6668';
-const PHONE_1_RAW = '0860266668';
+const PHONE_1_DISPLAY = '084-461-0110';
+const PHONE_1_RAW = '0844610110';
 const PHONE_2_DISPLAY = '032-744-501';
 const PHONE_2_RAW = '032744501';
 const ADDRESS_TEXT = '23 หมู่ 2 ต.บ้านสิงห์ อ.โพธาราม จ.ราชบุรี 70120';
@@ -156,7 +156,7 @@ export default function SandecoWineBarrelPage() {
     }
 
     if (!validateThaiPhone(formData.phone)) {
-      setPhoneError('กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (9-10 หลัก เช่น 086-026-6668)');
+      setPhoneError('กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (9-10 หลัก เช่น 084-461-0110)');
       return;
     }
 
@@ -191,7 +191,7 @@ export default function SandecoWineBarrelPage() {
 
       setIsSubmitted(true);
     } catch (err: any) {
-      setApiError('ระบบขัดข้องชั่วคราว กรุณาโทรติดต่อ 086-026-6668 หรือแอดไลน์โดยตรงครับ');
+      setApiError('ระบบขัดข้องชั่วคราว กรุณาโทรติดต่อ 084-461-0110 หรือแอดไลน์โดยตรงครับ');
     } finally {
       setIsSubmitting(false);
     }
@@ -1001,7 +1001,7 @@ export default function SandecoWineBarrelPage() {
                           setFormData({ ...formData, phone: e.target.value });
                           setPhoneError('');
                         }}
-                        placeholder="086-026-6668"
+                        placeholder="084-461-0110"
                         className={`w-full px-3.5 py-2.5 rounded-xl bg-stone-900 border text-white text-xs focus:outline-none ${
                           phoneError ? 'border-red-500' : 'border-stone-700 focus:border-amber-500'
                         }`}

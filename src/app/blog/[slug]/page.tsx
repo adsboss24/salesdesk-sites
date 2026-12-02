@@ -7,6 +7,8 @@ import RelatedPosts from '@/components/blog/RelatedPosts';
 import SocialShare from '@/components/blog/SocialShare';
 import PremiumFooter from '@/components/Footer';
 import { fetchLivePostBySlug, getAllPosts } from '@/lib/posts';
+import { ensureInternalLinks } from '@/lib/internal-links';
+import { buildMetaTitle, buildMetaDescription, formatThaiDate } from '@/lib/seo-text';
 
 export const revalidate = 60;
 
@@ -40,21 +42,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? post.featuredImage
     : `${siteUrl}${post.featuredImage}`;
 
-  // Intelligently optimize Title and Description using focusKeyword without deprecated <meta name="keywords">
-  const focusKeyword = post.focusKeyword?.trim();
-  const hasKeywordInTitle = focusKeyword 
-    ? post.title.toLowerCase().includes(focusKeyword.toLowerCase()) 
-    : true;
-  const metaTitle = focusKeyword && !hasKeywordInTitle
-    ? `${post.title} — ${focusKeyword} | SalesDesk Sites`
-    : `${post.title} | SalesDesk Sites`;
-
-  const hasKeywordInDesc = focusKeyword
-    ? post.metaDescription.toLowerCase().includes(focusKeyword.toLowerCase())
-    : true;
-  const metaDescription = focusKeyword && !hasKeywordInDesc
-    ? `${focusKeyword}: ${post.metaDescription}`.slice(0, 160)
-    : post.metaDescription;
+  // Title and description are clamped to what Google shows (≈60 / ≈155 chars).
+  // The focus keyword is no longer glued in: it already appears in the headline.
+  const metaTitle = buildMetaTitle(post.title);
+  const metaDescription = buildMetaDescription(post.metaDescription, post.focusKeyword);
 
   return {
     title: metaTitle,
@@ -102,6 +93,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://sites.salesdesk-ai.com';
   const articleUrl = `${siteUrl}/blog/${post.slug}`;
+  const contentHtml = ensureInternalLinks(post.content, post.slug);
   const fullImageUrl = post.featuredImage.startsWith('http')
     ? post.featuredImage
     : `${siteUrl}${post.featuredImage}`;
@@ -226,11 +218,6 @@ export default async function BlogPostPage({ params }: Props) {
           <span className="inline-block bg-teal-950/80 text-teal-300 border border-teal-500/30 text-xs px-3 py-1 rounded-full font-bold">
             {post.category}
           </span>
-          {post.focusKeyword && (
-            <span className="inline-block bg-slate-900/90 text-slate-300 border border-slate-700/80 text-xs px-3 py-1 rounded-full font-medium">
-              เป้าหมาย: {post.focusKeyword}
-            </span>
-          )}
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
@@ -245,7 +232,7 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-slate-500" />
-            <time dateTime={post.publishedAt}>10 พ.ย. 2026</time>
+            <time dateTime={post.publishedAt}>{formatThaiDate(post.publishedAt)}</time>
           </div>
           <div className="flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-slate-500" />
@@ -278,8 +265,8 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Main Rich Content Section */}
       <main className="max-w-3xl mx-auto px-4 pb-16">
         <article 
-          className="space-y-6 text-slate-200 text-sm sm:text-base leading-relaxed [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-teal-300 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-slate-300 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2.5 [&_li]:text-slate-300 [&_strong]:text-white [&_code]:bg-slate-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-teal-300"
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          className="space-y-6 text-slate-200 text-sm sm:text-base leading-relaxed [&_a]:text-teal-300 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-white [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-teal-300 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-slate-300 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2.5 [&_li]:text-slate-300 [&_strong]:text-white [&_code]:bg-slate-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-teal-300"
+          dangerouslySetInnerHTML={{ __html: contentHtml }}
         />
 
         {/* Bottom Social Share Bar */}

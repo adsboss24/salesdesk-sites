@@ -615,6 +615,20 @@ function pickDistinctImage(
   return CURATED_BLOG_IMAGES[hash % CURATED_BLOG_IMAGES.length];
 }
 
+/**
+ * Thai copy has no word spacing, so estimate reading time from character count
+ * instead of trusting a hand-written field (which drifted from the real length).
+ */
+export function estimateReadTime(content: string): string {
+  const chars = (content || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
+  const minutes = Math.max(2, Math.round(chars / 350));
+  return `${minutes} นาที`;
+}
+
+function withDerivedFields(post: Post): Post {
+  return { ...post, readTime: estimateReadTime(post.content) };
+}
+
 export function mergeWithRemotePosts(
   remotePosts: Array<Partial<Post> & { clientSlug?: string }>,
   targetClient = 'salesdesk'
@@ -630,7 +644,14 @@ export function mergeWithRemotePosts(
       continue;
     }
     const existingLocal = localBySlug.get(remote.slug);
-    const normalized: Post = {
+
+    // The SEO API returns a one-post demo stub (no `content`) whenever its database
+    // is unreachable. Never let that stub replace a curated post shipped with the site.
+    if (existingLocal && !(remote.content || '').trim()) {
+      continue;
+    }
+
+    const normalized: Post = withDerivedFields({
       id: String(remote.id || existingLocal?.id || remote.slug),
       slug: remote.slug,
       title: remote.title,
@@ -656,7 +677,7 @@ export function mergeWithRemotePosts(
       updatedAt: remote.updatedAt
         ? new Date(remote.updatedAt).toISOString()
         : existingLocal?.updatedAt || new Date().toISOString(),
-    };
+    });
 
     if (normalized.published && !mergedMap.has(normalized.slug)) {
       mergedMap.set(normalized.slug, normalized);
@@ -671,7 +692,7 @@ export function mergeWithRemotePosts(
   }
 
   // 3. Sort strictly by latest published/updated date descending (Newest first on the left)
-  const result = Array.from(mergedMap.values());
+  const result = Array.from(mergedMap.values()).map(withDerivedFields);
   result.sort((a, b) => {
     const timeA = new Date(a.publishedAt || a.updatedAt || 0).getTime();
     const timeB = new Date(b.publishedAt || b.updatedAt || 0).getTime();
@@ -684,7 +705,9 @@ export function mergeWithRemotePosts(
 export const fetchAllLivePosts = cache(async (clientSlug = 'salesdesk'): Promise<Post[]> => {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    // The SEO API answers from cache in well under 200ms when it is healthy, so a
+    // 1.2s budget is plenty and keeps a stalled database off every page render.
+    const timeoutId = setTimeout(() => controller.abort(), 1200);
 
     const res = await fetch(
       `https://seo.salesdesk-ai.com/api/seo/posts?client=${encodeURIComponent(clientSlug)}`,
@@ -714,12 +737,20 @@ export async function fetchLivePostBySlug(slug: string): Promise<Post | undefine
 
 export async function fetchLiveRelatedPosts(currentSlug: string, limit = 2): Promise<Post[]> {
   const all = await fetchAllLivePosts();
-  return all.filter((p) => p.slug !== currentSlug && p.published).slice(0, limit);
+  const current = all.find((p) => p.slug === currentSlug);
+  const currentCategory = current?.category;
+
+  // Prefer articles from the same category, then the most recent of the rest.
+  const sameTopic = all.filter((p) => p.slug !== currentSlug && p.category === currentCategory);
+  const rest = all.filter((p) => p.slug !== currentSlug && p.category !== currentCategory);
+
+  return [...sameTopic, ...rest].slice(0, limit);
 }
 
 export function getAllPosts(): Post[] {
   return [...posts]
     .filter((p) => p.published)
+    .map(withDerivedFields)
     .sort((a, b) => {
       const timeA = new Date(a.publishedAt || a.updatedAt || 0).getTime();
       const timeB = new Date(b.publishedAt || b.updatedAt || 0).getTime();
@@ -728,11 +759,13 @@ export function getAllPosts(): Post[] {
 }
 
 export function getPostBySlug(slug: string): Post | undefined {
-  return posts.find((p) => p.slug === slug && p.published);
+  const found = posts.find((p) => p.slug === slug && p.published);
+  return found ? withDerivedFields(found) : undefined;
 }
 
 export function getRelatedPosts(currentSlug: string, limit = 2): Post[] {
   return posts
     .filter((p) => p.slug !== currentSlug && p.published)
+    .map(withDerivedFields)
     .slice(0, limit);
 }

@@ -6,19 +6,15 @@ import { getAllSupperSurfacePosts } from '@/lib/supper-surface-posts';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sites.salesdesk-ai.com';
-  const currentDate = new Date();
-
   // 1. Static Core Landing & Hub Routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: currentDate,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: currentDate,
       changeFrequency: 'daily',
       priority: 0.9,
     },
@@ -28,85 +24,80 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const showcaseRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/minmax-media`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/ice-benz-ttc-ubon`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/ambulance-24hr`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/tandj-bedding`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/sandeco-wine-barrel`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/supper-surface`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/supper-surface/blog`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/nattanan-nursingcare`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/property-luxury`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/insurance-advisor`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/flower`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/fashion-jeans`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/online-course`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
   ];
 
   // 3. Dynamic Knowledge Hub Articles (fetching live from DB + Post Repository)
+  const authorRoutes: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/author/salesdesk-ai-team`,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+  ];
+
   const posts = await fetchAllLivePosts();
   const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
@@ -140,5 +131,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...showcaseRoutes, ...blogRoutes, ...benzBlogRoutes, ...minmaxBlogRoutes, ...supperSurfaceBlogRoutes];
+  return [...staticRoutes, ...showcaseRoutes, ...authorRoutes, ...blogRoutes, ...benzBlogRoutes, ...minmaxBlogRoutes, ...supperSurfaceBlogRoutes];
 }

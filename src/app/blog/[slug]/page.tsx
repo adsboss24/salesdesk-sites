@@ -8,6 +8,8 @@ import SocialShare from '@/components/blog/SocialShare';
 import PremiumFooter from '@/components/Footer';
 import { fetchLivePostBySlug, getAllPosts } from '@/lib/posts';
 import { ensureInternalLinks } from '@/lib/internal-links';
+import { sanitizeArticleHtml, buildTableOfContents } from '@/lib/article-html';
+import { getAuthorByName } from '@/lib/authors';
 import { buildMetaTitle, buildMetaDescription, formatThaiDate } from '@/lib/seo-text';
 
 export const revalidate = 60;
@@ -93,7 +95,10 @@ export default async function BlogPostPage({ params }: Props) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://sites.salesdesk-ai.com';
   const articleUrl = `${siteUrl}/blog/${post.slug}`;
-  const contentHtml = ensureInternalLinks(post.content, post.slug);
+  const { html: htmlWithIds, items: toc } = buildTableOfContents(sanitizeArticleHtml(post.content));
+  const contentHtml = ensureInternalLinks(htmlWithIds, post.slug);
+  const author = getAuthorByName(post.author);
+  const authorUrl = author ? `${siteUrl}/author/${author.slug}` : undefined;
   const fullImageUrl = post.featuredImage.startsWith('http')
     ? post.featuredImage
     : `${siteUrl}${post.featuredImage}`;
@@ -126,6 +131,7 @@ export default async function BlogPostPage({ params }: Props) {
           '@type': 'Person',
           name: post.author,
           jobTitle: post.authorRole,
+          ...(authorUrl && { url: authorUrl }),
         },
         publisher: {
           '@type': 'Organization',
@@ -227,8 +233,14 @@ export default async function BlogPostPage({ params }: Props) {
         {/* Metadata Bar */}
         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 border-y border-slate-800/80 py-3.5">
           <div className="flex items-center gap-1.5">
-            <User className="w-4 h-4 text-teal-400" />
-            <span>{post.author}</span>
+            <User className="w-4 h-4 text-teal-400" aria-hidden="true" />
+            {author ? (
+              <Link href={`/author/${author.slug}`} className="hover:text-teal-300 underline underline-offset-2 transition">
+                {post.author}
+              </Link>
+            ) : (
+              <span>{post.author}</span>
+            )}
           </div>
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-slate-500" />
@@ -264,6 +276,24 @@ export default async function BlogPostPage({ params }: Props) {
 
       {/* Main Rich Content Section */}
       <main className="max-w-3xl mx-auto px-4 pb-16">
+        {toc.length >= 2 && (
+          <nav
+            aria-label="สารบัญบทความ"
+            className="mb-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+          >
+            <p className="text-sm font-bold text-white mb-3">สารบัญ</p>
+            <ol className="space-y-2 text-sm text-slate-300 list-decimal pl-5">
+              {toc.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`} className="hover:text-teal-300 transition underline-offset-2 hover:underline">
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
         <article 
           className="space-y-6 text-slate-200 text-sm sm:text-base leading-relaxed [&_a]:text-teal-300 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-white [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-teal-300 [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-slate-300 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2.5 [&_li]:text-slate-300 [&_strong]:text-white [&_code]:bg-slate-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-teal-300"
           dangerouslySetInnerHTML={{ __html: contentHtml }}

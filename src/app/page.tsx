@@ -35,6 +35,9 @@ import PremiumFooter from '@/components/Footer';
 import ArticleSlider from '@/components/home/ArticleSlider';
 import SeoBreakthroughSection from '@/components/home/SeoBreakthroughSection';
 import TrackableLineButton from '@/components/TrackableLineButton';
+import SiteHeader from '@/components/SiteHeader';
+import MobileActionBar from '@/components/MobileActionBar';
+import LeadForm from '@/components/LeadForm';
 import { getAllPosts } from '@/lib/posts';
 
 export default function HomePage() {
@@ -317,8 +320,15 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-teal-500 selection:text-white overflow-x-clip">
-      
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-teal-500 selection:text-white overflow-x-clip pb-20 lg:pb-0">
+
+      <a
+        href="#main-content"
+        className="sr-only-focusable fixed left-4 top-4 z-[100] rounded-xl bg-teal-500 px-4 py-3 text-sm font-bold text-slate-950 shadow-xl focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        ข้ามไปยังเนื้อหาหลัก
+      </a>
+
       {/* Advanced JSON-LD Structured Data for Google Rich Results */}
       <script
         type="application/ld+json"
@@ -326,83 +336,21 @@ export default function HomePage() {
       />
       
       {/* 1. TOP ANNOUNCEMENT BAR */}
-      <div className="bg-gradient-to-r from-teal-900 via-emerald-900 to-slate-900 text-teal-100 text-xs py-2 px-4 border-b border-teal-800/40 text-center font-medium">
-        <span>🚀 ขับเคลื่อนด้วย SalesDesk AI Engine • เซลเพจปิดการขายระดับพรีเมียม โครงสร้าง SEO ดันติดหน้า 1 Google • ส่งงานใน 24-48 ชม.</span>
+      <div className="bg-gradient-to-r from-teal-900 via-emerald-900 to-slate-900 text-teal-100 text-[11px] sm:text-xs py-1.5 sm:py-2 px-4 border-b border-teal-800/40 text-center font-medium">
+        <span className="sm:hidden">🚀 เซลเพจปิดการขายพรีเมียม • SEO ติดหน้า 1 Google • ส่งงาน 24-48 ชม.</span>
+        <span className="hidden sm:inline">🚀 ขับเคลื่อนด้วย SalesDesk AI Engine • เซลเพจปิดการขายระดับพรีเมียม โครงสร้าง SEO ดันติดหน้า 1 Google • ส่งงานใน 24-48 ชม.</span>
       </div>
 
       {/* 2. HEADER NAVIGATION (Sticky on scroll) */}
-      <header className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 shadow-lg shadow-black/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          
-          {/* Logo SalesDesk AI */}
-          <div className="flex items-center gap-3">
-            <Image 
-              src="/images/salesdesk-logo-square.png" 
-              alt="SalesDesk AI Logo" 
-              width={40}
-              height={40}
-              priority
-              className="w-10 h-10 rounded-xl object-contain shadow-lg shadow-teal-500/20 bg-slate-900 border border-slate-700/60 p-1 shrink-0" 
-            />
-            <div>
-              <span className="text-base sm:text-lg font-black tracking-tight text-white block leading-tight">
-                SalesDesk <span className="text-teal-400">Sites</span>
-              </span>
-              <span className="text-[10px] text-slate-400 uppercase tracking-widest block font-medium">
-                Psychological Salepage Studio
-              </span>
-            </div>
-          </div>
+      <SiteHeader />
 
-          {/* Nav Links & CTA */}
-          <div className="flex items-center gap-3">
-            <a 
-              href="#seo-breakthrough"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200 transition px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 hover:border-amber-500/60"
-            >
-              <Flame className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-              <span>AI SEO ปลดล็อกแอด</span>
-            </a>
-            <a 
-              href="#pricing"
-              className="hidden md:inline-block text-xs font-semibold text-slate-300 hover:text-white transition px-3 py-2"
-            >
-              แพ็กเกจราคา
-            </a>
-            <Link 
-              href="/blog"
-              className="hidden sm:inline-block text-xs font-semibold text-teal-300 hover:text-white transition px-3 py-2"
-            >
-              บทความ & ความรู้
-            </Link>
-            <a 
-              href="#tracking"
-              className="hidden lg:inline-block text-xs font-semibold text-slate-300 hover:text-white transition px-3 py-2"
-            >
-              ระบบ Tracking & แอด
-            </a>
-            <a 
-              href="#faqs"
-              className="hidden sm:inline-block text-xs font-semibold text-slate-300 hover:text-white transition px-3 py-2"
-            >
-              คำถามที่พบบ่อย
-            </a>
-            <TrackableLineButton 
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" 
-              buttonName="nav_cta_line"
-              className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-teal-500/20 transition active:scale-95"
-            >
-              <MessageCircle className="w-4 h-4" /> <span>ขอตัวอย่างฟรีใน LINE</span>
-            </TrackableLineButton>
-          </div>
-        </div>
-      </header>
+      <main id="main-content" tabIndex={-1} className="outline-none">
 
       {/* 3. HERO SHOWCASE: SALESDESK SALEPAGE ARCHITECT (40-50% Left Text, Zero Obstruction on Right) */}
-      <section className="relative min-h-[92vh] sm:min-h-[660px] lg:min-h-[740px] flex flex-col justify-between sm:justify-center overflow-hidden bg-slate-950 text-white">
+      <section className="relative flex flex-col justify-center overflow-hidden bg-slate-950 text-white lg:min-h-[740px]">
         
-        {/* Full-Bleed 16:9 Cinematic Background Image */}
-        <div className="absolute inset-0 z-0">
+        {/* Desktop-only Full-Bleed 16:9 Cinematic Background Image */}
+        <div className="hidden lg:block absolute inset-0 z-0">
           <Image
             src="/images/hero-desktop.png"
             alt="SalesDesk Sites Hero — สตูดิโอออกแบบเว็บไซต์และเซลเพจปิดการขายสไตล์ Cinematic"
@@ -425,7 +373,7 @@ export default function HomePage() {
         </div>
 
         {/* Hero Content Container */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-16 pb-4 sm:pb-8 lg:py-24 relative z-10 w-full flex-1 flex flex-col justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-8 lg:py-24 relative z-10 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
             {/* Left Content Column (Strictly 40-50% on Desktop, Text Left) */}
@@ -447,9 +395,23 @@ export default function HomePage() {
               </h1>
 
               {/* Subheadline */}
-              <p className="text-xs sm:text-base md:text-lg text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
+              <p className="text-sm sm:text-base md:text-lg text-slate-200 lg:text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
                 หยุดเสียเงินยิงแอดเข้าแชตที่ทักแล้วเงียบหาย! ยกระดับธุรกิจด้วยเซลเพจโหลดเร็ว <strong className="text-teal-300 font-bold">0.8 วิ</strong> โครงสร้างร้อยเรียงอารมณ์เพื่อปิดการขายอัตโนมัติ <strong className="text-amber-300 font-bold">24 ชม.</strong> พร้อมการันตีแก้ไขได้จนกว่าจะพอใจ
               </p>
+
+              {/* Mobile-only hero visual: the real 16:9 frame, with zero text over the subject */}
+              <div className="lg:hidden relative w-full aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-black/50">
+                <Image
+                  src="/images/hero-desktop.png"
+                  alt="ทีมงาน SalesDesk Sites กับระบบ AI วิเคราะห์ยอดขาย"
+                  fill
+                  priority
+                  quality={90}
+                  sizes="(max-width: 640px) 100vw, 640px"
+                  className="object-cover object-[78%_center]"
+                />
+              </div>
+
 
               {/* Desktop-only CTAs (Rendered directly under subheadline on desktop) */}
               <div className="hidden lg:flex flex-row items-center justify-start gap-3 pt-2">
@@ -514,12 +476,12 @@ export default function HomePage() {
               </div>
 
               {/* Micro Trust (Mobile) */}
-              <div className="flex items-center justify-center gap-3 text-[11px] text-slate-200 pt-1 font-medium">
-                <span className="flex items-center gap-1"><Check className="w-3 h-3 text-emerald-400" /> แก้ไขจนพอใจ</span>
-                <span>•</span>
-                <span className="flex items-center gap-1"><Check className="w-3 h-3 text-amber-400" /> ชมตัวอย่างฟรีก่อน</span>
-                <span>•</span>
-                <span className="flex items-center gap-1"><Check className="w-3 h-3 text-teal-400" /> ส่งงานใน 24-48 ชม.</span>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 text-xs text-slate-200 pt-1 font-medium">
+                <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> แก้ไขจนพอใจ</span>
+                <span aria-hidden="true">•</span>
+                <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" /> ชมตัวอย่างฟรีก่อน</span>
+                <span aria-hidden="true">•</span>
+                <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-teal-400" aria-hidden="true" /> ส่งงานใน 24-48 ชม.</span>
               </div>
             </div>
 
@@ -531,7 +493,7 @@ export default function HomePage() {
                     <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">ด้วยเทคโนโลยี่ AI</h4>
+                    <p className="text-sm font-bold text-white leading-tight">ด้วยเทคโนโลยี่ AI</p>
                     <p className="text-[10px] sm:text-xs text-slate-300">โหลดไว 0.8 วิ</p>
                   </div>
                 </div>
@@ -543,7 +505,7 @@ export default function HomePage() {
                     <Monitor className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">Cinematic 16:9</h4>
+                    <p className="text-sm font-bold text-white leading-tight">Cinematic 16:9</p>
                     <p className="text-[10px] sm:text-xs text-slate-300">ไม่บังภาพบนมือถือ 100%</p>
                   </div>
                 </div>
@@ -555,7 +517,7 @@ export default function HomePage() {
                     <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">SEO & Full Tracking</h4>
+                    <p className="text-sm font-bold text-white leading-tight">SEO & Full Tracking</p>
                     <p className="text-[10px] sm:text-xs text-slate-300">ติดหน้า 1 Google • GTM & CAPI</p>
                   </div>
                 </div>
@@ -567,7 +529,7 @@ export default function HomePage() {
                     <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-white leading-tight">การันตีพอใจ</h4>
+                    <p className="text-sm font-bold text-white leading-tight">การันตีพอใจ</p>
                     <p className="text-[10px] sm:text-xs text-slate-300">ปรับแก้ไม่อั้นก่อนขึ้นจริง</p>
                   </div>
                 </div>
@@ -590,7 +552,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               ทำไมธุรกิจ 90% ยิงแอดแล้ว "ขาดทุน" หรือ "กำไรหด"?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-sm text-slate-400">
               หากคุณยังพึ่งพาการยิงแอดส่งคนเข้าแชต Facebook หรือ LINE ตรงๆ นี่คือต้นเหตุที่เงินค่าโฆษณาของคุณรั่วไหลทุกวัน
             </p>
           </div>
@@ -609,7 +571,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <ul className="space-y-3.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-3.5 text-sm text-slate-300 leading-relaxed">
                 <li className="flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   <span><strong>คนทัก 100 ตอบ 10 ปิดได้ 1:</strong> ลูกค้าทักมาแล้วเงียบหาย แอดมินตอบช้า 3 นาที ลูกค้าเปลี่ยนใจไปซื้อร้านอื่น</span>
@@ -641,7 +603,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <ul className="space-y-3.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-3.5 text-sm text-slate-300 leading-relaxed">
                 <li className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <span><strong>ลูกค้ากดสั่งซื้อหรือจองเองใน 1 นาที:</strong> ดูรูป เช็คไซส์ เลือกโปรโมชั่น กรอกที่อยู่ และเลือกเก็บเงินปลายทางได้จบในหน้าเดียว</span>
@@ -679,7 +641,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               ตัวอย่างเว็บไซต์และเซลเพจ 5 หมวดหมู่ยอดนิยม
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-sm text-slate-400">
               คลิกเปิดชมหน้าเว็บจริงบนมือถือเพื่อสัมผัสความเร็วและการจัดวางตามหลักจิตวิทยาปิดการขาย
             </p>
           </div>
@@ -697,7 +659,7 @@ export default function HomePage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveCategory(tab.key as any)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer min-h-11 whitespace-nowrap ${
                   activeCategory === tab.key
                     ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 shadow-lg shadow-teal-500/20'
                     : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
@@ -741,14 +703,14 @@ export default function HomePage() {
                       <h3 className="text-2xl sm:text-3xl font-black text-white group-hover:text-teal-300 transition">
                         {project.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+                      <p className="text-sm text-slate-300 leading-relaxed font-normal prose-th">
                         {project.desc}
                       </p>
 
-                      <ul className="space-y-2 pt-2 text-xs text-slate-300">
+                      <ul className="space-y-2 pt-2 text-sm text-slate-300">
                         {project.features.map((feat, idx) => (
-                          <li key={idx} className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                             <span>{feat}</span>
                           </li>
                         ))}
@@ -759,6 +721,7 @@ export default function HomePage() {
                       <a 
                         href={project.url} 
                         target="_blank" 
+                        rel="noopener noreferrer"
                         className={`w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl ${project.btnBg} font-bold text-sm shadow-lg transition transform active:scale-95`}
                       >
                         <span>เปิดชมหน้าเว็บตัวอย่างจริง ({project.title})</span>
@@ -788,7 +751,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               หมัดเด็ด 2 ต่อ: ยิงแอดวันนี้ได้ยอดทันที + โครงสร้าง SEO ติดหน้า 1 Google
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               เซลเพจของเราไม่ได้มีดีแค่ดีไซน์สวย แต่มาพร้อมกับสถาปัตยกรรมระดับ Masterpiece ผสาน <strong>Technical SEO & JSON-LD Schema</strong> ดันอันดับผลการค้นหาธรรมชาติ ควบคู่กับ <strong>Conversion Tracking & CAPI ครบทุกแพลตฟอร์ม</strong> เพื่อให้ยิงแอดแม่นยำ ค่าแอดถูกลง 2-3 เท่า
             </p>
           </div>
@@ -804,7 +767,7 @@ export default function HomePage() {
                 Knockout SEO Feature
               </div>
               <h3 className="text-base font-bold text-white">Technical SEO & Schema JSON-LD</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 ติดตั้งโครงสร้าง <strong>ProfessionalService & FAQPage Schema</strong> ผ่าน <code>@graph</code> เต็มระบบ พร้อม Core Web Vitals 100/100 โหลดไว 0.8 วิ ดันติดหน้าแรก Google และลดค่าคลิก Google Ads ลง 20-40%
               </p>
             </div>
@@ -814,7 +777,7 @@ export default function HomePage() {
                 <Target className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">GTM & GA4 เต็มระบบ</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 ติดตั้ง <strong>Google Tag Manager (GTM)</strong> ควบคุมทุกแท็กโดยไม่ต้องแก้โค้ดเว็บซ้ำ พร้อม <strong>Google Analytics 4 (GA4)</strong> วิเคราะห์ Customer Journey เชิงลึก
               </p>
             </div>
@@ -824,7 +787,7 @@ export default function HomePage() {
                 <Cpu className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">Pixel ครบทุกแพลตฟอร์ม</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 ติดตั้ง <strong>Meta Pixel + CAPI</strong> (Server-side API ไม่ตกหล่นจาก iOS), <strong>TikTok Pixel</strong>, และ <strong>LINE Tag</strong> สมบูรณ์แบบทุกแคมเปญ
               </p>
             </div>
@@ -834,7 +797,7 @@ export default function HomePage() {
                 <Activity className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">Custom Event Tracking</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 ฝัง Event ละเอียดทุกการคลิก: <strong>คลิกแอดไลน์</strong>, <strong>กดโทร</strong>, <strong>ส่งฟอร์ม Lead</strong>, <strong>สั่งซื้อ COD</strong>, Scroll Depth 50%/100%, และการดูวิดีโอ
               </p>
             </div>
@@ -844,7 +807,7 @@ export default function HomePage() {
                 <Flame className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">Smart Retargeting 100% & Local SEO</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 ส่งข้อมูลสร้าง <strong>Custom Audience & Lookalike</strong> อัตโนมัติ ยิงแอดบรอดแคสต์ซ้ำหาคนที่เกือบซื้อ ดึงยอดขายกลับมาปิดได้ทันที ค่าแอดถูกลง 2-3 เท่า พร้อมรองรับ <strong>Local SEO (NAP Consistency)</strong> ดันขึ้นอันดับแผนที่ Google Maps
               </p>
             </div>
@@ -877,7 +840,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               แพ็กเกจจัดทำเซลเพจในราคาที่จับต้องได้
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-sm text-slate-400">
               จ่ายครั้งเดียวจบ ไม่มีค่าบริการแอบแฝง พร้อมการันตีความพึงพอใจและเงื่อนไขการแก้ไขงานที่โปร่งใส 100%
             </p>
           </div>
@@ -892,19 +855,20 @@ export default function HomePage() {
                 <p className="text-xs text-slate-400">เหมาะสำหรับสินค้าเดี่ยว ร้านค้าขนาดเล็ก หรือผู้ที่เริ่มต้นยิงแอด</p>
                 
                 <div className="pt-2 space-y-1.5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-amber-300">฿490</span>
-                    <span className="text-xs text-slate-400">/ เดือน</span>
-                    <span className="text-[10px] text-amber-300 font-bold bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-500/40">แผนรายเดือน</span>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-3xl font-black text-amber-300">฿2,990</span>
+                    <span className="text-xs text-slate-400">จ่ายครั้งเดียว</span>
+                    <span className="text-[11px] text-emerald-300 font-bold bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/40">ประหยัด 50%</span>
                   </div>
-                  <div className="text-[11px] text-slate-400">
-                    หรือเลือก <strong className="text-white">จ่ายครั้งเดียวจบ ฿2,990</strong> <span className="line-through text-slate-500">฿5,900</span> (ประหยัด 50% ตลอดชีพ)
+                  <div className="text-sm text-slate-300 leading-relaxed">
+                    ราคาปกติ <span className="line-through text-slate-500">฿5,900</span> • หรือเลือกแบบรายเดือน{' '}
+                    <strong className="text-white">฿490/เดือน</strong> (ยกเลิกได้ตลอด)
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
+                <div className="pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-300">
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <Check className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                     <span>1 หน้าเซลเพจ Responsive รองรับมือถือ 100%</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -945,9 +909,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => handleCheckout('starter')}
                   disabled={isCheckingOut === 'starter'}
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium text-slate-400 hover:text-teal-300 transition cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 py-2.5 text-xs font-semibold text-slate-300 hover:text-teal-300 transition cursor-pointer disabled:opacity-60"
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                  <CreditCard className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                   <span>{isCheckingOut === 'starter' ? 'กำลังเชื่อมต่อระบบชำระเงิน...' : 'ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿2,990)'}</span>
                 </button>
               </div>
@@ -968,10 +932,10 @@ export default function HomePage() {
                   <span className="text-4xl font-black text-white">฿4,990</span>
                   <span className="text-xs text-slate-400 line-through ml-2">฿9,900</span>
                   <span className="block text-[11px] text-emerald-400 font-semibold mt-1">คุ้มค่าที่สุด คืนทุนไวใน 1-2 ออเดอร์ (จ่ายครั้งเดียวจบ)</span>
-                  <span className="block text-[11px] text-teal-300 mt-0.5">หรือเลือกแผนรายเดือน <strong className="text-teal-200 font-bold">฿990/ด.</strong></span>
+                  <span className="block text-xs text-teal-300 mt-0.5">หรือเลือกแผนรายเดือน <strong className="text-teal-200 font-bold">฿990/ด.</strong></span>
                 </div>
 
-                <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-200">
+                <div className="pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-200">
                   <div className="bg-teal-950/60 p-2.5 rounded-lg border border-teal-500/30 text-teal-200 font-bold text-center">
                     แก้ไขได้จนกว่าจะพอใจ (Unlimited) ก่อนขึ้นจริง
                   </div>
@@ -1032,9 +996,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => handleCheckout('pro')}
                   disabled={isCheckingOut === 'pro'}
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium text-slate-300 hover:text-white transition cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 py-2.5 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer disabled:opacity-60"
                 >
-                  <CreditCard className="w-3.5 h-3.5 text-teal-300" />
+                  <CreditCard className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
                   <span>{isCheckingOut === 'pro' ? 'กำลังเชื่อมต่อระบบชำระเงิน...' : 'ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿4,990)'}</span>
                 </button>
               </div>
@@ -1050,10 +1014,10 @@ export default function HomePage() {
                 <div className="pt-2">
                   <span className="text-3xl font-black text-white">฿9,900+</span>
                   <span className="text-xs text-slate-400 line-through ml-2">฿19,900</span>
-                  <span className="block text-[11px] text-slate-400 mt-1">ประเมินตามขอบเขตงานจริง</span>
+                  <span className="block text-xs text-slate-400 mt-1">ประเมินตามขอบเขตงานจริง</span>
                 </div>
 
-                <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
+                <div className="pt-4 border-t border-slate-800 space-y-3 text-sm text-slate-300">
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span className="text-emerald-300 font-bold">Full Enterprise SEO Architecture + Multi-Location Schema + Search Console</span>
@@ -1190,7 +1154,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               เสียงยืนยันจากธุรกิจที่เปลี่ยนมาใช้ SalesDesk Sites
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-sm text-slate-400">
               ผลลัพธ์จริงจากเจ้าของธุรกิจที่เพิ่มยอดขายและลดค่าแอดได้สำเร็จ
             </p>
           </div>
@@ -1212,16 +1176,16 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed italic">
+                <p className="text-sm text-slate-300 leading-relaxed italic">
                   "{rev.comment}"
                 </p>
 
                 <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-white">{rev.name}</h4>
+                    <h3 className="text-base font-bold text-white">{rev.name}</h3>
                     <p className="text-xs text-slate-400">{rev.role}</p>
                   </div>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" aria-hidden="true" />
                 </div>
               </div>
             ))}
@@ -1242,7 +1206,7 @@ export default function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               คำถามที่พบบ่อย (FAQ)
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-sm text-slate-400">
               ตอบทุกข้อสงสัยอย่างโปร่งใส เพื่อให้คุณตัดสินใจได้อย่างมั่นใจที่สุด
             </p>
           </div>
@@ -1257,13 +1221,21 @@ export default function HomePage() {
                 >
                   <button
                     onClick={() => toggleFaq(idx)}
-                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-white hover:text-teal-300 transition cursor-pointer"
+                    id={`faq-question-${idx}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${idx}`}
+                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-white hover:text-teal-300 transition cursor-pointer min-h-12"
                   >
                     <span>{faq.q}</span>
-                    <ChevronDown className={`w-5 h-5 text-teal-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 text-teal-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-6 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-4">
+                    <div
+                      id={`faq-answer-${idx}`}
+                      role="region"
+                      aria-labelledby={`faq-question-${idx}`}
+                      className="px-5 sm:px-6 pb-6 text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-4"
+                    >
                       {faq.a}
                     </div>
                   )}
@@ -1291,21 +1263,35 @@ export default function HomePage() {
             ส่งข้อมูลร้านค้าของคุณมาใน LINE เพื่อรับสิทธิ์จัดทำโครงสร้างตัวอย่างฟรี <br className="hidden sm:inline" />
             ทีมงานและระบบ SalesDesk AI พร้อมส่งมอบงานคุณภาพสูงภายใน 24-48 ชม.
           </p>
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <TrackableLineButton 
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" 
-              buttonName="final_bottom_cta_line"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-base shadow-xl shadow-teal-500/25 transition transform active:scale-95 cursor-pointer"
-            >
-              <MessageCircle className="w-5 h-5" />
-              <span>แอดไลน์ปรึกษา & ขอตัวอย่างฟรี (@fhu6688s)</span>
-            </TrackableLineButton>
+          <div className="pt-4 space-y-5">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <TrackableLineButton
+                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+                buttonName="final_bottom_cta_line"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-base shadow-xl shadow-teal-500/25 transition transform active:scale-95 cursor-pointer min-h-12"
+              >
+                <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                <span>แอดไลน์ปรึกษา & ขอตัวอย่างฟรี (@fhu6688s)</span>
+              </TrackableLineButton>
+            </div>
+
+            <p className="pt-2 text-[11px] font-bold uppercase tracking-widest text-slate-500">
+              หรือให้ทีมงานโทรกลับหาคุณ
+            </p>
+
+            <div className="mx-auto max-w-lg rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+              <LeadForm />
+            </div>
           </div>
         </div>
       </section>
 
+      </main>
+
       {/* 11. LUXURY MASTER FOOTER */}
       <PremiumFooter />
+
+      <MobileActionBar />
 
     </div>
   );

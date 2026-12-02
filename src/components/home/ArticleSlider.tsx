@@ -277,7 +277,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
         {/* Bottom Navigation Indicators & Mobile Link */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           {/* Progress / Dot Indicators */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="ตัวเลือกสไลด์บทความ">
+          <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1" role="tablist" aria-label="ตัวเลือกสไลด์บทความ">
             {posts.map((_, idx) => (
               <button
                 key={idx}
@@ -286,12 +286,17 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
                 aria-label={`ไปยังบทความที่ ${idx + 1}`}
                 role="tab"
                 aria-selected={activeIndex === idx}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${
-                  activeIndex === idx
-                    ? 'w-8 h-2 bg-gradient-to-r from-teal-400 to-cyan-400 shadow-sm shadow-teal-500/50'
-                    : 'w-2 h-2 bg-slate-800 hover:bg-slate-700'
-                }`}
-              />
+                className="group inline-flex items-center justify-center w-8 h-11 shrink-0 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-teal-400"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block rounded-full transition-all duration-300 ${
+                    activeIndex === idx
+                      ? 'w-7 h-2 bg-gradient-to-r from-teal-400 to-cyan-400 shadow-sm shadow-teal-500/50'
+                      : 'w-2 h-2 bg-slate-600 group-hover:bg-slate-400'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

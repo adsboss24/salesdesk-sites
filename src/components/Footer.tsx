@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { 
+import {
   Sparkles, 
   MapPin, 
   PhoneCall, 
@@ -13,6 +13,7 @@ import {
   Globe,
   Clock
 } from 'lucide-react';
+import { COMPANY } from '@/lib/company-info';
 
 export default function PremiumFooter() {
   const currentYear = new Date().getFullYear();
@@ -60,23 +61,25 @@ export default function PremiumFooter() {
               <span>ที่ตั้งสำนักงาน & ข้อมูลนิติบุคคล</span>
             </h4>
             
-            <div className="space-y-3 text-xs text-slate-400">
+            <div className="space-y-3 text-sm text-slate-400">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="leading-relaxed">
-                  <strong>สำนักงานใหญ่ (HQ):</strong> อาคาร SalesDesk AI Headquarters (สาขาหลัก) อำเภอเมืองศรีสะเกษ จังหวัดศรีสะเกษ 33000
+                  <strong>สำนักงานใหญ่ (HQ):</strong> {COMPANY.headquarters}
                 </span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="leading-relaxed">
-                  <strong>Creative & AI Studio:</strong> อาคาร SalesDesk AI Tower ชั้น 18 เลขที่ 88/1 ถนนรัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400
+                  <strong>Creative &amp; AI Studio:</strong> {COMPANY.studio}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>เลขทะเบียนนิติบุคคลพาณิชย์: 0105567012345</span>
-              </div>
+              {COMPANY.registrationNumber && (
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                  <span>เลขทะเบียนนิติบุคคลพาณิชย์: {COMPANY.registrationNumber}</span>
+                </div>
+              )}
             </div>
 
             {/* Social Connect Icons */}
@@ -86,21 +89,21 @@ export default function PremiumFooter() {
                   href="https://line.me/R/ti/p/@fhu6688s?text=สวัสดีครับทีมงานSalesDeskAI"
                   target="_blank" 
                   rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="LINE Official Account"
                 >
                   <MessageCircle className="w-4 h-4" />
                 </a>
                 <a 
                   href="tel:0817726444"
-                  className="w-9 h-9 rounded-xl bg-teal-600/20 border border-teal-500/30 text-teal-400 hover:bg-teal-600 hover:text-white flex items-center justify-center transition active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-teal-600/20 border border-teal-500/30 text-teal-400 hover:bg-teal-600 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="โทรติดต่อสายตรง"
                 >
                   <PhoneCall className="w-4 h-4" />
                 </a>
                 <a 
                   href="mailto:contact@salesdesk-ai.com"
-                  className="w-9 h-9 rounded-xl bg-sky-600/20 border border-sky-500/30 text-sky-400 hover:bg-sky-600 hover:text-white flex items-center justify-center transition active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-sky-600/20 border border-sky-500/30 text-sky-400 hover:bg-sky-600 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="อีเมลติดต่อฝ่ายประสานงาน"
                 >
                   <Mail className="w-4 h-4" />
@@ -109,7 +112,7 @@ export default function PremiumFooter() {
                   href="https://sites.salesdesk-ai.com/"
                   target="_blank" 
                   rel="noreferrer"
-                  className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-center transition active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="SalesDesk Sites Official"
                 >
                   <Globe className="w-4 h-4" />
@@ -127,26 +130,26 @@ export default function PremiumFooter() {
             
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div>
-                <span className="block text-slate-500 text-[11px] font-medium">โทรศัพท์สายด่วน:</span>
-                <a href="tel:0817726444" className="text-white font-extrabold hover:text-teal-300 transition text-base tracking-wide">
-                  081-772-6444
+                <span className="block text-slate-500 text-xs font-medium">โทรศัพท์สายด่วน:</span>
+                <a href={COMPANY.phoneHref} className="text-white font-extrabold hover:text-teal-300 transition text-base tracking-wide">
+                  {COMPANY.phoneDisplay}
                 </a>
               </div>
               <div>
-                <span className="block text-slate-500 text-[11px] font-medium">LINE Official Account:</span>
+                <span className="block text-slate-500 text-xs font-medium">LINE Official Account:</span>
                 <a 
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" 
+                  href={COMPANY.lineHref} 
                   target="_blank" 
                   rel="noreferrer"
                   className="text-emerald-400 font-bold hover:underline transition text-sm flex items-center gap-1.5"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>@fhu6688s (มี @ นำหน้า)</span>
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>{COMPANY.lineId} (มี @ นำหน้า)</span>
                 </a>
               </div>
               <div>
-                <span className="block text-slate-500 text-[11px] font-medium">เวลาทำการ:</span>
-                <span className="text-slate-300 text-xs">ทุกวัน 24 ชั่วโมง (AI & ทีมวิศวกรผู้เชี่ยวชาญ)</span>
+                <span className="block text-slate-500 text-xs font-medium">เวลาทำการ:</span>
+                <span className="text-slate-300 text-sm">{COMPANY.hours}</span>
               </div>
             </div>
 
@@ -173,15 +176,15 @@ export default function PremiumFooter() {
             </p>
           </div>
           
-          <div className="flex flex-wrap items-center gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
             <Link href="/blog" className="text-teal-400 font-bold hover:underline transition">คลังความรู้ & กลยุทธ์ SEO</Link>
-            <span>•</span>
-            <a href="#privacy" className="hover:text-slate-300 transition">นโยบายความเป็นส่วนตัว (Privacy Policy)</a>
-            <span>•</span>
-            <a href="#terms" className="hover:text-slate-300 transition">ข้อกำหนดการให้บริการ (Terms)</a>
-            <span>•</span>
-            <a href="#cookie" className="hover:text-slate-300 transition">นโยบายความปลอดภัยข้อมูล</a>
-            <span>•</span>
+            <span aria-hidden="true">•</span>
+            <Link href="/privacy" className="hover:text-slate-300 transition">นโยบายความเป็นส่วนตัว (Privacy Policy)</Link>
+            <span aria-hidden="true">•</span>
+            <Link href="/terms" className="hover:text-slate-300 transition">ข้อกำหนดการให้บริการ (Terms)</Link>
+            <span aria-hidden="true">•</span>
+            <Link href="/privacy#security" className="hover:text-slate-300 transition">นโยบายความปลอดภัยข้อมูล</Link>
+            <span aria-hidden="true">•</span>
             <a 
               href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" 
               target="_blank" 

@@ -14,6 +14,8 @@ import {
   Clock
 } from 'lucide-react';
 import { COMPANY } from '@/lib/company-info';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import LineQrModalButton from '@/components/home/LineQrModalButton';
 
 export default function PremiumFooter() {
   const currentYear = new Date().getFullYear();
@@ -85,15 +87,14 @@ export default function PremiumFooter() {
             {/* Social Connect Icons */}
             <div className="pt-2">
               <div className="flex items-center gap-2.5">
-                <a 
+                <TrackableLineButton
                   href="https://line.me/R/ti/p/@fhu6688s?text=สวัสดีครับทีมงานSalesDeskAI"
-                  target="_blank" 
-                  rel="noreferrer"
+                  buttonName="footer_social_line"
                   className="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="LINE Official Account"
                 >
                   <MessageCircle className="w-4 h-4" />
-                </a>
+                </TrackableLineButton>
                 <a 
                   href="tel:0817726444"
                   className="w-11 h-11 rounded-xl bg-teal-600/20 border border-teal-500/30 text-teal-400 hover:bg-teal-600 hover:text-white flex items-center justify-center transition active:scale-95"
@@ -137,15 +138,17 @@ export default function PremiumFooter() {
               </div>
               <div>
                 <span className="block text-slate-500 text-xs font-medium">LINE Official Account:</span>
-                <a 
-                  href={COMPANY.lineHref} 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="text-emerald-400 font-bold hover:underline transition text-sm flex items-center gap-1.5"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>{COMPANY.lineId} (มี @ นำหน้า)</span>
-                </a>
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-0.5">
+                  <TrackableLineButton
+                    href={COMPANY.lineHref}
+                    buttonName="footer_contact_line_id"
+                    className="text-emerald-400 font-bold hover:underline transition text-sm flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>{COMPANY.lineId} (มี @ นำหน้า)</span>
+                  </TrackableLineButton>
+                  <LineQrModalButton variant="footer" />
+                </div>
               </div>
               <div>
                 <span className="block text-slate-500 text-xs font-medium">เวลาทำการ:</span>
@@ -154,15 +157,14 @@ export default function PremiumFooter() {
             </div>
 
             <div className="pt-1">
-              <a 
-                href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการขอตัวอย่างเว็บไซต์ฟรีครับ" 
-                target="_blank" 
-                rel="noreferrer"
+              <TrackableLineButton
+                href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการขอตัวอย่างเว็บไซต์ฟรีครับ"
+                buttonName="footer_cta_line"
                 className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-md shadow-teal-500/20 hover:opacity-95 transition active:scale-95"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>ปรึกษาและขอตัวอย่างฟรีใน LINE</span>
-              </a>
+              </TrackableLineButton>
             </div>
           </div>
 
@@ -185,14 +187,13 @@ export default function PremiumFooter() {
             <span aria-hidden="true">•</span>
             <Link href="/privacy#security" className="hover:text-slate-300 transition">นโยบายความปลอดภัยข้อมูล</Link>
             <span aria-hidden="true">•</span>
-            <a 
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" 
-              target="_blank" 
-              rel="noreferrer" 
+            <TrackableLineButton
+              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+              buttonName="footer_bottom_line"
               className="text-teal-400 font-semibold hover:underline"
             >
               SalesDesk AI Studio
-            </a>
+            </TrackableLineButton>
           </div>
         </div>
 

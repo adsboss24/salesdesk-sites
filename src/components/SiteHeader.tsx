@@ -5,13 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Flame, MessageCircle, Menu, X, ArrowRight } from 'lucide-react';
 import TrackableLineButton from '@/components/TrackableLineButton';
+import LineQrModalButton from '@/components/home/LineQrModalButton';
 
 const NAV_LINKS = [
-  { href: '#seo-breakthrough', label: 'AI SEO ปลดล็อกแอด' },
-  { href: '#pricing', label: 'แพ็กเกจราคา' },
+  { href: '/#seo-breakthrough', label: 'AI SEO ปลดล็อกแอด' },
+  { href: '/#pricing', label: 'แพ็กเกจราคา' },
   { href: '/blog', label: 'บทความ & ความรู้' },
-  { href: '#tracking', label: 'ระบบ Tracking & แอด' },
-  { href: '#faqs', label: 'คำถามที่พบบ่อย' },
+  { href: '/#tracking', label: 'ระบบ Tracking & แอด' },
+  { href: '/#faqs', label: 'คำถามที่พบบ่อย' },
 ];
 
 const LINE_HREF = 'https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ';
@@ -53,13 +54,13 @@ export default function SiteHeader() {
 
         {/* Desktop navigation */}
         <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-1">
-          <a
-            href="#seo-breakthrough"
+          <Link
+            href="/#seo-breakthrough"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-300 hover:text-amber-200 transition px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 hover:border-amber-500/60 whitespace-nowrap"
           >
             <Flame className="w-4 h-4 text-amber-400" aria-hidden="true" />
             <span>AI SEO ปลดล็อกแอด</span>
-          </a>
+          </Link>
           {NAV_LINKS.slice(1).map((link) => (
             <Link
               key={link.href}
@@ -73,6 +74,7 @@ export default function SiteHeader() {
 
         {/* Actions */}
         <div className="flex items-center gap-2 shrink-0">
+          <LineQrModalButton variant="header" />
           <TrackableLineButton
             href={LINE_HREF}
             buttonName="nav_cta_line"

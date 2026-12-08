@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react';
+import { pushToDataLayer } from '@/lib/gtm';
+import TrackableLineButton from '@/components/TrackableLineButton';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -38,6 +40,13 @@ export default function LeadForm() {
         return;
       }
 
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        button_name: 'final_cta_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+
       setStatus('success');
       setMessage('ได้รับข้อมูลแล้ว ทีมงานจะติดต่อกลับภายใน 24 ชม.');
       setFullName('');
@@ -51,12 +60,22 @@ export default function LeadForm() {
 
   if (status === 'success') {
     return (
-      <div
-        role="status"
-        className="flex items-center justify-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 px-5 py-6 text-center text-sm font-bold text-emerald-200"
-      >
-        <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-        <span>{message}</span>
+      <div className="space-y-3">
+        <div
+          role="status"
+          className="flex items-center justify-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-950/40 px-5 py-6 text-center text-sm font-bold text-emerald-200"
+        >
+          <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+          <span>{message}</span>
+        </div>
+        <TrackableLineButton
+          href="https://line.me/R/ti/p/@fhu6688s?text=ส่งข้อมูลขอใบเสนอราคาผ่านหน้าเว็บเรียบร้อยแล้วครับ"
+          buttonName="lead_form_success_line"
+          className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-teal-500/40 bg-slate-950 hover:bg-slate-800 text-teal-300 font-bold text-xs sm:text-sm transition"
+        >
+          <MessageCircle className="w-4 h-4" aria-hidden="true" />
+          <span>หรือทักแชต LINE ด่วนเลย (@fhu6688s)</span>
+        </TrackableLineButton>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { 
@@ -53,7 +53,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
     };
   }, []);
 
-  const checkScrollState = () => {
+  const checkScrollState = useCallback(() => {
     if (!sliderRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
     setCanScrollLeft(scrollLeft > 10);
@@ -65,7 +65,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
       : clientWidth;
     const index = Math.round(scrollLeft / cardWidth);
     setActiveIndex(Math.min(Math.max(index, 0), posts.length - 1));
-  };
+  }, [posts.length]);
 
   useEffect(() => {
     const slider = sliderRef.current;
@@ -79,7 +79,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
       slider.removeEventListener('scroll', checkScrollState);
       window.removeEventListener('resize', checkScrollState);
     };
-  }, [posts.length]);
+  }, [checkScrollState]);
 
   const scrollToDirection = (direction: 'left' | 'right') => {
     if (!sliderRef.current) return;

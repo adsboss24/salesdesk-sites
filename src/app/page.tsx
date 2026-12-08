@@ -1,39 +1,32 @@
-'use client';
-
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { 
   Sparkles, 
   ArrowRight, 
-  ExternalLink, 
-  Smartphone, 
   Monitor, 
   Zap, 
   ShieldCheck, 
   MessageCircle, 
   TrendingUp, 
   CheckCircle2, 
-  PhoneCall,
   AlertTriangle,
   XCircle,
   Star,
-  ChevronDown,
-  RotateCcw,
   Check,
   Award,
-  Layers,
   HeartHandshake,
   Target,
-  BarChart3,
   Flame,
   Activity,
-  Cpu,
-  CreditCard
+  Cpu
 } from 'lucide-react';
 import PremiumFooter from '@/components/Footer';
 import ArticleSlider from '@/components/home/ArticleSlider';
 import SeoBreakthroughSection from '@/components/home/SeoBreakthroughSection';
+import PortfolioShowcase from '@/components/home/PortfolioShowcase';
+import AdWasteCalculator from '@/components/home/AdWasteCalculator';
+import PricingCheckoutButton from '@/components/home/PricingCheckoutButton';
+import FaqAccordion from '@/components/home/FaqAccordion';
 import TrackableLineButton from '@/components/TrackableLineButton';
 import SiteHeader from '@/components/SiteHeader';
 import MobileActionBar from '@/components/MobileActionBar';
@@ -42,137 +35,6 @@ import { getAllPosts } from '@/lib/posts';
 
 export default function HomePage() {
   const posts = getAllPosts();
-  const [activeCategory, setActiveCategory] = useState<'all' | 'service' | 'auto' | 'property' | 'insurance' | 'course'>('all');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
-
-  const handleCheckout = async (planId: string) => {
-    try {
-      setIsCheckingOut(planId);
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId }),
-      });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        // Fallback to LINE OA with payment request text
-        window.open(`https://line.me/R/ti/p/@fhu6688s?text=สนใจชำระเงินแพ็กเกจ_${planId}_ตัดบัตรเครดิตครับ`, '_blank');
-      }
-    } catch {
-      window.open(`https://line.me/R/ti/p/@fhu6688s?text=สนใจชำระเงินแพ็กเกจ_${planId}_ตัดบัตรเครดิตครับ`, '_blank');
-    } finally {
-      setIsCheckingOut(null);
-    }
-  };
-
-  const toggleFaq = (idx: number) => {
-    setOpenFaq(openFaq === idx ? null : idx);
-  };
-
-  // =========================================================================
-  // 🔒 LOCKED STATIC SHOWCASE: EXACTLY 5 CURATED FLAGSHIP DEMOS (1 PER CATEGORY)
-  // ห้ามเพิ่มหรืออัปเดตเว็บไซต์ตัวอย่างเข้ามาในหน้านี้โดยอัตโนมัติเด็ดขาด!
-  // เว็บไซต์ลูกค้าใหม่ให้สร้างเฉพาะ Route ของตัวเอง (เช่น /supper-surface) เท่านั้น
-  // =========================================================================
-  const projects = [
-    {
-      id: 'minmax-media',
-      category: 'service',
-      tag: 'Full-Service Marketing & Event Agency',
-      badgeColor: 'border-emerald-400/40 text-emerald-300',
-      title: 'MINMAX MEDIA',
-      subtitle: 'MinMax Media Event Agency รับทำการตลาดครบวงจร พร้อมปั้นแบรนด์',
-      desc: 'เซลเพจมาตรฐาน SalesDesk สถาปัตยกรรม Cinematic 16:9 สไตล์ Auto Dealer ที่จอมือถือไม่โดนข้อความบดบังตัวภาพ ครอบคลุม 6 เสาหลัก (Marketing Strategy, Production, Content, Influencer, Social Media, Performance Ads) พร้อมแถบปุ่มติดหน้าจอ (Fixed Mobile Action Bar) ตามมาตรฐานปิดการขายระดับสูง',
-      image: '/images/minmax/hero-minimal-premium.jpg',
-      url: '/minmax-media',
-      accentColor: 'hover:border-emerald-400/50',
-      btnBg: 'bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-300 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-bold',
-      features: [
-        'สถาปัตยกรรม Hero 16:9 สไตล์ Auto Dealer ที่จอมือถือไม่บังภาพและพรีเซนเตอร์ 100%',
-        'แถบปุ่มด้านล่างตามมาตรฐาน SalesDesk (โทรด่วน, Messenger, แอดไลน์ @malakor)',
-        'เจาะลึก 6 บริการหลัก, ฟอร์ม Lead วิเคราะห์กลยุทธ์ฟรี และรองรับ SEO Schema เต็มสูบ',
-      ],
-    },
-    {
-      id: 'benz-ttc-ubon',
-      category: 'auto',
-      tag: 'Luxury Automotive & AMG Specialist',
-      badgeColor: 'border-amber-400/40 text-amber-300',
-      title: 'ICE LUXURY AUTO',
-      subtitle: 'Certified Mercedes-Benz & AMG Performance Specialist (TTC Motor)',
-      desc: 'เซลเพจมาตรฐาน SalesDesk Salepage Architect ระดับ Ultra Luxury สำหรับที่ปรึกษายนตรกรรม Mercedes-Benz, Mercedes-AMG และ smart EV ถ่ายทอดความสง่างามด้วยภาพ 16:9 ดาร์กโหมดไร้ข้อความบดบังตัวรถ พร้อมระบบจองสิทธิ์ทดลองขับ Test Drive ถึงหน้าบ้าน แคตตาล็อกโมเดลยอดนิยม และแคมเปญข้อเสนอสุด Exclusive',
-      image: '/images/benz/hero-benz.jpg',
-      url: '/ice-benz-ttc-ubon',
-      accentColor: 'hover:border-amber-400/50',
-      btnBg: 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-bold',
-      features: [
-        'สถาปัตยกรรม Cinematic 16:9 ไร้ข้อความบดบังตัวรถ Mercedes-Benz & AMG บนมือถือ',
-        'ระบบลงทะเบียนจองสิทธิ์ Test Drive ส่งรถถึงหน้าบ้าน และประเมิน Trade-in รถเก่า',
-        'แคมเปญดอกเบี้ยพิเศษ 0% ฟรี MBSP นาน 5 ปี และเชื่อมต่อแชต Facebook Page โดยตรง',
-      ],
-    },
-    {
-      id: 'property',
-      category: 'property',
-      tag: 'Luxury Real Estate',
-      badgeColor: 'border-emerald-500/40 text-emerald-300',
-      title: 'The Grand Residence',
-      subtitle: 'Ultra Luxury Modern Tropical Pool Villa',
-      desc: 'เว็บไซต์สำหรับโครงการบ้านหรูและพูลวิลล่าระดับมาสเตอร์พีซ โชว์ภาพสถาปัตยกรรมสุดอลังการ รายละเอียดพื้นที่ 680 ตร.ม. พร้อมระบบลงทะเบียนจอง Private Viewing VIP',
-      image: '/images/property-hero.jpg',
-      url: '/property-luxury',
-      accentColor: 'hover:border-emerald-500/50',
-      btnBg: 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950',
-      features: [
-        'โชว์ฟังก์ชัน 5 ห้องนอน 6 ห้องน้ำ และสระว่ายน้ำส่วนตัว',
-        'ขอรับ E-Brochure และ Floor Plan รายละเอียดโครงการ',
-        'ระบบนัดหมายเข้าชมโครงการแบบไพรเวทเฉพาะบุคคล',
-      ],
-    },
-    {
-      id: 'insurance',
-      category: 'insurance',
-      tag: 'Financial & Wealth Protection',
-      badgeColor: 'border-sky-500/40 text-sky-300',
-      title: 'คุณปรียาพร (MDRT Advisor)',
-      subtitle: 'ที่ปรึกษาการเงินและวางแผนประกันชีวิตเฉพาะบุคคล',
-      desc: 'เซลเพจสร้างความน่าเชื่อถือระดับมืออาชีพสำหรับตัวแทนประกันชีวิต ชูคุณวุฒิระดับสากล MDRT ตารางเปรียบเทียบแผนประกันสุขภาพเหมาจ่าย 5-30 ล้าน และฟอร์มคำนวณเบี้ยเฉพาะบุคคล',
-      image: '/images/insurance-hero.jpg',
-      url: '/insurance-advisor',
-      accentColor: 'hover:border-sky-500/50',
-      btnBg: 'bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white',
-      features: [
-        'ชูประวัติและความเชี่ยวชาญดูแลกว่า 850 ครอบครัว',
-        'ตารางเปรียบเทียบ 3 แผนความคุ้มครองที่ตอบโจทย์',
-        'ฟอร์มขอตารางเบี้ยประกันเฉพาะบุคคล ส่งตรงเข้า LINE ทันที',
-      ],
-    },
-    {
-      id: 'course',
-      category: 'course',
-      tag: 'Online Course & Education',
-      badgeColor: 'border-purple-500/40 text-purple-300',
-      title: 'AI Business Masterclass',
-      subtitle: 'ปลดล็อกยอดขาย 10 เท่า ด้วยระบบ AI อัตโนมัติ',
-      desc: 'เซลเพจขายคอร์สเรียนออนไลน์สไตล์ High-Conversion จัดเต็มโครงสร้าง 6 โมดูล สารบัญบทเรียน รีวิวผลลัพธ์นักเรียนจริง และฟอร์มสมัครสิทธิ์ Early Bird ลด 60%',
-      image: '/images/course-hero.jpg',
-      url: '/online-course',
-      accentColor: 'hover:border-purple-500/50',
-      btnBg: 'bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white',
-      features: [
-        'โครงสร้างสารบัญ 6 โมดูล 12 ชั่วโมงเต็ม',
-        'ชูข้อเสนอพิเศษ Early Bird นับถอยหลังสิทธิ์ราคาพิเศษ',
-        'ฟอร์มลงทะเบียนสมัครเรียนพร้อมดึงเข้ากลุ่ม VIP ทันที',
-      ],
-    },
-  ];
-
-  const filteredProjects = activeCategory === 'all' 
-    ? projects 
-    : projects.filter(p => p.category === activeCategory);
 
   const reviews = [
     {
@@ -364,10 +226,6 @@ export default function HomePage() {
           {/* Desktop Left Scrim: Darkens left 48% for 100% white text contrast, leaving right 52% completely bright */}
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 via-48% to-transparent pointer-events-none" />
           
-          {/* Mobile Multi-Layer Scrim: Top scrim for headline, crystal clear middle, bottom scrim for buttons */}
-          <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-slate-950/95 via-slate-950/50 via-25% to-transparent pointer-events-none" />
-          <div className="lg:hidden absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-slate-950 via-slate-950/90 via-50% to-transparent pointer-events-none" />
-          
           {/* Desktop Bottom Edge Fade */}
           <div className="hidden lg:block absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-slate-950 to-transparent pointer-events-none" />
         </div>
@@ -493,7 +351,7 @@ export default function HomePage() {
                     <Zap className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-white leading-tight">ด้วยเทคโนโลยี่ AI</p>
+                    <p className="text-sm font-bold text-white leading-tight">ด้วยเทคโนโลยี AI</p>
                     <p className="text-[10px] sm:text-xs text-slate-300">โหลดไว 0.8 วิ</p>
                   </div>
                 </div>
@@ -632,110 +490,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. FEATURED PORTFOLIO SHOWCASE */}
-      <section id="portfolio" className="py-16 md:py-24 bg-slate-950 relative">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
-            <span className="text-xs font-bold text-teal-400 uppercase tracking-widest bg-teal-950/80 px-3 py-1 rounded-full border border-teal-500/30">
-              Live Showcase Demos
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-              ตัวอย่างเว็บไซต์และเซลเพจ 5 หมวดหมู่ยอดนิยม
-            </h2>
-            <p className="text-sm text-slate-400">
-              คลิกเปิดชมหน้าเว็บจริงบนมือถือเพื่อสัมผัสความเร็วและการจัดวางตามหลักจิตวิทยาปิดการขาย
-            </p>
-          </div>
-
-          {/* Category Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
-            {[
-              { key: 'all', label: 'ทั้งหมด' },
-              { key: 'service', label: '🏥 ธุรกิจบริการ' },
-              { key: 'auto', label: '🚗 ยานยนต์ & โชว์รูม' },
-              { key: 'property', label: '🏡 อสังหาริมทรัพย์' },
-              { key: 'insurance', label: '🛡️ ตัวแทนประกันชีวิต' },
-              { key: 'course', label: '🎓 คอร์สออนไลน์' },
-            ].map(tab => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveCategory(tab.key as any)}
-                className={`px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer min-h-11 whitespace-nowrap ${
-                  activeCategory === tab.key
-                    ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 shadow-lg shadow-teal-500/20'
-                    : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-12">
-            {filteredProjects.map((project) => (
-              <div 
-                key={project.id}
-                className={`bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl ${project.accentColor} transition-all duration-500 group`}
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12">
-                  {/* Image Preview */}
-                  <div className="lg:col-span-7 relative h-72 sm:h-96 lg:h-auto min-h-[300px] overflow-hidden bg-slate-900">
-                    <Image 
-                      src={project.image} 
-                      alt={project.title} 
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover object-[78%_center] group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent lg:hidden" />
-                    <div className={`absolute top-4 left-4 inline-flex items-center gap-1.5 bg-slate-950/85 backdrop-blur-md border ${project.badgeColor} text-xs px-3 py-1 rounded-full font-semibold`}>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{project.tag}</span>
-                    </div>
-                  </div>
-
-                  {/* Content */}
-                  <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between space-y-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-teal-400">
-                        <Sparkles className="w-4 h-4" />
-                        <span>{project.subtitle}</span>
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-black text-white group-hover:text-teal-300 transition">
-                        {project.title}
-                      </h3>
-                      <p className="text-sm text-slate-300 leading-relaxed font-normal prose-th">
-                        {project.desc}
-                      </p>
-
-                      <ul className="space-y-2 pt-2 text-sm text-slate-300">
-                        {project.features.map((feat, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-4 border-t border-slate-800">
-                      <a 
-                        href={project.url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className={`w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl ${project.btnBg} font-bold text-sm shadow-lg transition transform active:scale-95`}
-                      >
-                        <span>เปิดชมหน้าเว็บตัวอย่างจริง ({project.title})</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
+      <PortfolioShowcase />
 
       {/* 6. CONVERSION TRACKING & AD TECH HIGHLIGHT SECTION (โฟกัสระบบวัดผลโฆษณา & Retargeting) */}
       <section id="tracking" className="py-16 md:py-24 bg-gradient-to-b from-slate-900 to-slate-950 border-t border-slate-800 relative overflow-hidden">
@@ -830,6 +585,9 @@ export default function HomePage() {
       {/* 6.5. SEO & AI BREAKTHROUGH SECTION (ขยี้บาดแผลยิงแอด vs SEO ยุคเก่า + ปลดล็อกด้วย SalesDesk AI) */}
       <SeoBreakthroughSection />
 
+      {/* 6.8. INTERACTIVE AD WASTE & ROI CALCULATOR */}
+      <AdWasteCalculator />
+
       {/* 7. PRICING & SERVICE TERMS (แพ็กเกจราคาจับต้องได้ & เน้น Tracking ชัดเจน) */}
       <section id="pricing" className="py-16 md:py-24 bg-slate-900/70 border-y border-slate-800 relative">
         <div className="max-w-6xl mx-auto px-4">
@@ -905,15 +663,12 @@ export default function HomePage() {
                   <ArrowRight className="w-4 h-4" />
                 </TrackableLineButton>
 
-                <button
-                  type="button"
-                  onClick={() => handleCheckout('starter')}
-                  disabled={isCheckingOut === 'starter'}
+                <PricingCheckoutButton
+                  planId="starter"
+                  label="ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿2,990)"
                   className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 py-2.5 text-xs font-semibold text-slate-300 hover:text-teal-300 transition cursor-pointer disabled:opacity-60"
-                >
-                  <CreditCard className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                  <span>{isCheckingOut === 'starter' ? 'กำลังเชื่อมต่อระบบชำระเงิน...' : 'ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿2,990)'}</span>
-                </button>
+                  iconClassName="w-3.5 h-3.5 text-slate-400"
+                />
               </div>
             </div>
 
@@ -948,7 +703,7 @@ export default function HomePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-teal-400 shrink-0" />
-                    <span>ด้วยเทคโนโลยี่ AI โหลดไว 0.8 วิ</span>
+                    <span>ด้วยเทคโนโลยี AI โหลดไว 0.8 วิ</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-teal-400 shrink-0" />
@@ -992,15 +747,12 @@ export default function HomePage() {
                   <span>เลือกแพ็กเกจ Professional (จ่ายครั้งเดียว)</span>
                 </TrackableLineButton>
 
-                <button
-                  type="button"
-                  onClick={() => handleCheckout('pro')}
-                  disabled={isCheckingOut === 'pro'}
+                <PricingCheckoutButton
+                  planId="pro"
+                  label="ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿4,990)"
                   className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 py-2.5 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer disabled:opacity-60"
-                >
-                  <CreditCard className="w-3.5 h-3.5 text-teal-300" aria-hidden="true" />
-                  <span>{isCheckingOut === 'pro' ? 'กำลังเชื่อมต่อระบบชำระเงิน...' : 'ชำระตัดบัตรเครดิต/เดบิต (Stripe ฿4,990)'}</span>
-                </button>
+                  iconClassName="w-3.5 h-3.5 text-teal-300"
+                />
               </div>
             </div>
 
@@ -1028,7 +780,7 @@ export default function HomePage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>ด้วยเทคโนโลยี่ AI โหลดไว 0.8 วิ</span>
+                    <span>ด้วยเทคโนโลยี AI โหลดไว 0.8 วิ</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1069,15 +821,15 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <a 
-                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจแพ็กเกจEnterpriseครับ" 
-                target="_blank" 
-                rel="noreferrer"
+              <TrackableLineButton
+                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจแพ็กเกจEnterpriseครับ"
+                buttonName="pricing_enterprise_9900"
+                leadValue={9900}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm border border-slate-700 transition active:scale-95 cursor-pointer"
               >
                 <span>ปรึกษาประเมินโครงการ</span>
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </TrackableLineButton>
             </div>
 
           </div>
@@ -1106,7 +858,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0 w-full lg:w-auto relative z-10">
+            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full lg:w-auto relative z-10">
               <TrackableLineButton 
                 href="https://line.me/R/ti/p/@fhu6688s?text=สนใจข้อเสนอพิเศษเริ่มต้นรายเดือน_490บาทครับ" 
                 buttonName="pricing_monthly_490"
@@ -1116,6 +868,12 @@ export default function HomePage() {
                 <MessageCircle className="w-4 h-4" />
                 <span>ทักแอดมินรับสิทธิ์ ฿490/ด. (ใน LINE)</span>
               </TrackableLineButton>
+              <PricingCheckoutButton
+                planId="starter_monthly"
+                label="ชำระตัดบัตรรายเดือน (Stripe ฿490/ด.)"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-slate-950/90 hover:bg-slate-900 border border-amber-500/40 text-amber-200 hover:text-amber-100 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-60"
+                iconClassName="w-4 h-4 text-amber-400"
+              />
             </div>
           </div>
 
@@ -1132,14 +890,13 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <a 
-              href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการให้ทีมงานจัดทำตัวอย่างหน้าเว็บร้านค้าของผมให้ชมฟรีก่อนครับ" 
-              target="_blank" 
-              rel="noreferrer"
+            <TrackableLineButton
+              href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการให้ทีมงานจัดทำตัวอย่างหน้าเว็บร้านค้าของผมให้ชมฟรีก่อนครับ"
+              buttonName="pricing_free_mockup_line"
               className="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs sm:text-sm whitespace-nowrap shadow-md cursor-pointer"
             >
               รับสิทธิ์ทำตัวอย่างฟรี
-            </a>
+            </TrackableLineButton>
           </div>
         </div>
       </section>
@@ -1211,38 +968,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div 
-                  key={idx}
-                  className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden transition"
-                >
-                  <button
-                    onClick={() => toggleFaq(idx)}
-                    id={`faq-question-${idx}`}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${idx}`}
-                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-white hover:text-teal-300 transition cursor-pointer min-h-12"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown className={`w-5 h-5 text-teal-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>
-                  {isOpen && (
-                    <div
-                      id={`faq-answer-${idx}`}
-                      role="region"
-                      aria-labelledby={`faq-question-${idx}`}
-                      className="px-5 sm:px-6 pb-6 text-sm text-slate-300 leading-relaxed border-t border-slate-800/80 pt-4"
-                    >
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <FaqAccordion faqs={faqs} />
         </div>
       </section>
 

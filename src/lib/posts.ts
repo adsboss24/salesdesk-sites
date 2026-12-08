@@ -1,4 +1,7 @@
 import { cache } from 'react';
+import { articleSalepageVsWebsite } from './seo-articles/article-1-salepage-vs-website';
+import { articleTechnicalSeoSchema } from './seo-articles/article-2-technical-seo-schema';
+import { articleCodFacebookAds } from './seo-articles/article-3-cod-facebook-ads';
 
 export interface Post {
   id: string;
@@ -19,6 +22,9 @@ export interface Post {
 }
 
 export const posts: Post[] = [
+  articleCodFacebookAds,
+  articleTechnicalSeoSchema,
+  articleSalepageVsWebsite,
   {
     id: 'story-ep3',
     slug: 'ep3-triumph-high-speed-conversion-salepage-story',

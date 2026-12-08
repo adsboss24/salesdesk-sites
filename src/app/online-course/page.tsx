@@ -85,6 +85,24 @@ export default function OnlineCoursePage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-purple-500 selection:text-white pb-24 md:pb-12 w-full max-w-full overflow-x-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Course',
+            name: 'AI Business Masterclass',
+            url: 'https://sites.salesdesk-ai.com/online-course',
+            image: 'https://sites.salesdesk-ai.com/images/course-hero.jpg',
+            description: 'ปลดล็อกยอดขาย 10 เท่า ด้วยระบบ AI อัตโนมัติ ครบ 6 โมดูล 12 ชั่วโมงเต็ม',
+            provider: {
+              '@type': 'Organization',
+              name: 'SalesDesk Sites',
+              sameAs: 'https://sites.salesdesk-ai.com',
+            },
+          }),
+        }}
+      />
       
       {/* 0. AGENCY DEMO BANNER */}
       <div className="bg-gradient-to-r from-purple-800 via-indigo-900 to-slate-900 text-white text-xs py-2.5 px-4 sticky top-0 z-50 shadow-md">
@@ -112,9 +130,9 @@ export default function OnlineCoursePage() {
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+              <span className="block text-base sm:text-lg font-black tracking-tight text-white leading-tight">
                 AI Business <span className="text-purple-400">Masterclass</span>
-              </h1>
+              </span>
               <p className="hidden sm:block text-[11px] text-slate-400">
                 ปลดล็อกยอดขาย 10 เท่า ด้วยระบบ AI ปิดการขายอัตโนมัติ
               </p>
@@ -167,12 +185,12 @@ export default function OnlineCoursePage() {
               </div>
 
               {/* Main Headline */}
-              <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                 สร้างระบบธุรกิจออโต้รัน <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-indigo-200 to-amber-200 inline-block mt-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                   ให้ AI ปิดการขายแทนคุณ 24 ชม.
                 </span>
-              </h2>
+              </h1>
 
               {/* Subheadline */}
               <p className="text-xs sm:text-base md:text-lg text-slate-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">

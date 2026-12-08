@@ -6,7 +6,7 @@ import { pushToDataLayer } from '@/lib/gtm';
 import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 interface PricingCheckoutButtonProps {
-  planId: 'starter' | 'pro' | 'starter_monthly';
+  planId: 'starter' | 'pro' | 'starter_monthly' | 'pro_monthly';
   label: string;
   className?: string;
   iconClassName?: string;

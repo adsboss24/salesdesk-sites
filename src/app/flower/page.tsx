@@ -162,6 +162,20 @@ export default function FlowerSalepage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-rose-500 selection:text-white pb-24 md:pb-12 w-full max-w-full overflow-x-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Florist',
+            name: 'Flower.com — Haute Florist Bangkok',
+            url: 'https://sites.salesdesk-ai.com/flower',
+            image: 'https://sites.salesdesk-ai.com/images/flower/hero.jpg',
+            telephone: '+66817726444',
+            description: 'บูทีกดอกไม้พรีเมียมและบริการจัดส่งด่วนพิเศษ Same-Day ภายใน 2 ชั่วโมง',
+          }),
+        }}
+      />
       
       {/* 1. TOP ANNOUNCEMENT BAR (Zero horizontal overflow, clean conversion banner) */}
       <div className="hidden sm:block bg-gradient-to-r from-stone-950 via-rose-950 to-stone-900 text-rose-100 text-xs py-2 px-4 border-b border-rose-900/40">
@@ -195,9 +209,9 @@ export default function FlowerSalepage() {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
+                <span className="block text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-slate-900 leading-tight whitespace-nowrap">
                   Flower<span className="text-rose-600">.com</span>
-                </h1>
+                </span>
                 <span className="hidden sm:inline-block px-2 py-0.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full uppercase tracking-wider">
                   Haute Florist
                 </span>
@@ -280,12 +294,12 @@ export default function FlowerSalepage() {
               </div>
 
               {/* Main Headline (Multi-tier drop shadows, perfect wrap) */}
-              <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+              <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-white tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                 ส่งมอบความรู้สึกสุดพิเศษ <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200 inline-block mt-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
                   ด้วยช่อดอกไม้หรูหราระดับ Masterpiece
                 </span>
-              </h2>
+              </h1>
 
               {/* Subheadline */}
               <p className="text-xs sm:text-base md:text-lg text-slate-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">

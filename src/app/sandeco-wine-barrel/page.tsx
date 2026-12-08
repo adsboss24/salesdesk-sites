@@ -216,6 +216,20 @@ export default function SandecoWineBarrelPage() {
 
   return (
     <div className="min-h-screen bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-600 selection:text-white overflow-x-clip pb-20 lg:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Store',
+            name: 'ซันเดโก — ถังไวน์ไม้โอ๊คฝรั่งเศส Bordeaux 225L',
+            url: 'https://sites.salesdesk-ai.com/sandeco-wine-barrel',
+            image: 'https://sites.salesdesk-ai.com/images/sandeco/hero-bordeaux-cellar.jpg',
+            telephone: '+66931523542',
+            description: 'ถังไวน์ไม้โอ๊คฝรั่งเศสมือสองเกรดพรีเมียม แคว้น Bordeaux 225L ไม้หนา 27mm สต็อกพร้อมส่งในไทย',
+          }),
+        }}
+      />
       {/* ------------------------------------------------------------- */}
       {/* 1. TOP ANNOUNCEMENT & STICKY LUXURY NAV HEADER                */}
       {/* ------------------------------------------------------------- */}
@@ -378,7 +392,7 @@ export default function SandecoWineBarrelPage() {
             className="object-cover object-[75%_center] lg:object-right brightness-105 contrast-[1.02]"
           />
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/90 via-45% to-transparent" />
-          <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-stone-950/95 via-stone-950/60 via-40% to-stone-950/95" />
+          <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-stone-950/90 via-transparent via-35% to-stone-950/90" />
           <div className="hidden lg:block absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-stone-950 to-transparent" />
         </div>
 

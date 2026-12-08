@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { stripe, STRIPE_PLANS } from '@/lib/stripe';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 async function createCheckoutSession(
   planId: string,
@@ -21,10 +22,11 @@ async function createCheckoutSession(
       };
     }
     return {
-      error: 'Stripe API Key ยังไม่ได้ถูกตั้งค่าในระบบ',
-      message: 'กรุณาตั้งค่า STRIPE_SECRET_KEY ใน Vercel Environment Variables',
-      isConfigured: false,
-      status: 503,
+      url: buildSalesDeskLineUrl(
+        `สนใจชำระเงินแพ็กเกจ ${plan.name} (${plan.price.toLocaleString()} บาท) ครับ`
+      ),
+      sessionId: `line_fallback_${plan.id}`,
+      status: 200,
     };
   }
 

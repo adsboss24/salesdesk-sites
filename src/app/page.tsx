@@ -764,6 +764,12 @@ export default function HomePage() {
                   className="w-full inline-flex items-center justify-center gap-1.5 min-h-11 py-2.5 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer disabled:opacity-60"
                   iconClassName="w-3.5 h-3.5 text-teal-300"
                 />
+                <PricingCheckoutButton
+                  planId="pro_monthly"
+                  label="หรือสมัครแผนรายเดือน (฿990/ด.)"
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-10 py-1.5 text-xs font-medium text-teal-300 hover:text-teal-200 transition cursor-pointer disabled:opacity-60"
+                  iconClassName="w-3.5 h-3.5 text-teal-400"
+                />
               </div>
             </div>
 

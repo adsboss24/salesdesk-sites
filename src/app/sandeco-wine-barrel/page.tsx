@@ -42,7 +42,8 @@ const PHONE_2_RAW = '032744501';
 const ADDRESS_TEXT = '23 หมู่ 2 ต.บ้านสิงห์ อ.โพธาราม จ.ราชบุรี 70120';
 const FACEBOOK_PAGE_URL =
   'https://www.facebook.com/people/%E0%B8%96%E0%B8%B1%E0%B8%87%E0%B9%84%E0%B8%A7%E0%B8%99%E0%B9%8C%E0%B9%84%E0%B8%A1%E0%B9%82%E0%B8%AD%E0%B9%8A%E0%B8%84%E0%B8%9D%E0%B8%A3%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B9%80%E0%B8%A8%E0%B8%AA%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%AD%E0%B8%87/61579054171407/';
-const LINE_OA_URL = 'https://line.me/R/ti/p/@fhu6688s?text=สนใจถังไวน์ไม้โอ๊คฝรั่งเศส225L_บจก.ซันเดโก';
+const LINE_OA_ID = '@218klnww';
+const LINE_OA_URL = `https://line.me/R/ti/p/${LINE_OA_ID}?text=สนใจถังไวน์ไม้โอ๊คฝรั่งเศส225L_บจก.ซันเดโก`;
 const LINE_ID = ''; // เว้นว่างไว้ตามคำสั่งบอส
 
 function LineIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -733,7 +734,7 @@ export default function SandecoWineBarrelPage() {
               </div>
               <div className="p-5 pt-0">
                 <a
-                  href={`https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดตกแต่ง 225L ครับ')}`}
+                  href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดตกแต่ง 225L ครับ')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
@@ -766,7 +767,7 @@ export default function SandecoWineBarrelPage() {
               </div>
               <div className="p-5 pt-0">
                 <a
-                  href={`https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดบ่มไวน์และสุรา 225L ครับ')}`}
+                  href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดบ่มไวน์และสุรา 225L ครับ')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
@@ -799,7 +800,7 @@ export default function SandecoWineBarrelPage() {
               </div>
               <div className="p-5 pt-0">
                 <a
-                  href={`https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent('สนใจงานคัสตอมถังไวน์ตู้บาร์หมุนครับ')}`}
+                  href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจงานคัสตอมถังไวน์ตู้บาร์หมุนครับ')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
@@ -832,7 +833,7 @@ export default function SandecoWineBarrelPage() {
               </div>
               <div className="p-5 pt-0">
                 <a
-                  href={`https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent('สนใจโต๊ะบาร์ถังไวน์พร้อมท็อปโต๊ะครับ')}`}
+                  href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจโต๊ะบาร์ถังไวน์พร้อมท็อปโต๊ะครับ')}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"

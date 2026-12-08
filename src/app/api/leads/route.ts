@@ -228,9 +228,14 @@ export async function POST(request: Request) {
 
     console.log('[NEW VIP LEAD RECEIVED]', JSON.stringify(leadRecord, null, 2));
 
-    // 1. Dispatch LINE Messaging API Push Notification
-    const lineChannelAccessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-    const lineTargetId = process.env.LINE_NOTIFY_TARGET_ID; // User ID or Group ID
+    // 1. Dispatch LINE Messaging API Push Notification (route per client when configured)
+    const isSandecoLead = (leadRecord.pageSource || '').toLowerCase().includes('sandeco');
+    const lineChannelAccessToken = isSandecoLead
+      ? process.env.SANDECO_LINE_CHANNEL_ACCESS_TOKEN || process.env.LINE_CHANNEL_ACCESS_TOKEN
+      : process.env.LINE_CHANNEL_ACCESS_TOKEN;
+    const lineTargetId = isSandecoLead
+      ? process.env.SANDECO_LINE_NOTIFY_TARGET_ID || process.env.LINE_NOTIFY_TARGET_ID
+      : process.env.LINE_NOTIFY_TARGET_ID; // User ID or Group ID
     let lineNotified = false;
 
     if (lineChannelAccessToken && lineTargetId) {
@@ -261,7 +266,9 @@ export async function POST(request: Request) {
     }
 
     // 2. Dispatch to Fallback Webhook URL if configured
-    const webhookUrl = process.env.LEAD_WEBHOOK_URL;
+    const webhookUrl = isSandecoLead
+      ? process.env.SANDECO_WEBHOOK_URL || process.env.LEAD_WEBHOOK_URL
+      : process.env.LEAD_WEBHOOK_URL;
     if (webhookUrl) {
       await fetch(webhookUrl, {
         method: 'POST',

@@ -15,10 +15,12 @@ export const COMPANY = {
   studio: 'อาคาร SalesDesk AI Tower ชั้น 18 เลขที่ 88/1 ถนนรัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
   phoneDisplay: '081-772-6444',
   phoneHref: 'tel:0817726444',
-  email: 'contact@salesdesk-ai.com',
+  email: 'support@salesdesk-ai.com',
   lineId: SALESDESK_LINE_ID,
   lineHref: buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ'),
   facebookUrl: 'https://www.facebook.com/salesdeskai/',
   facebookName: 'SalesDesk AI',
+  tiktokUrl: 'https://www.tiktok.com/@salesdeskai',
+  tiktokHandle: '@salesdeskai',
   hours: 'ทุกวัน 24 ชั่วโมง (AI & ทีมวิศวกรผู้เชี่ยวชาญ)',
 };

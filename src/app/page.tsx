@@ -160,7 +160,11 @@ export default function HomePage() {
           opens: '00:00',
           closes: '23:59',
         },
-        sameAs: [buildSalesDeskLineUrl(), 'https://www.facebook.com/salesdeskai/'],
+        sameAs: [
+          buildSalesDeskLineUrl(),
+          'https://www.facebook.com/salesdeskai/',
+          'https://www.tiktok.com/@salesdeskai',
+        ],
       },
       {
         '@type': 'FAQPage',

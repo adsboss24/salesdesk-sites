@@ -142,7 +142,10 @@ export default async function BlogPostPage({ params }: Props) {
           '@type': 'Organization',
           name: 'SalesDesk Sites',
           url: siteUrl,
-          sameAs: ['https://www.facebook.com/salesdeskai/'],
+          sameAs: [
+            'https://www.facebook.com/salesdeskai/',
+            'https://www.tiktok.com/@salesdeskai',
+          ],
           logo: {
             '@type': 'ImageObject',
             url: `${siteUrl}/images/salesdesk-logo-square.png`,

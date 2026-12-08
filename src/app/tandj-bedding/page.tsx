@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Image from 'next/image';
 import ClientArticlesSection from '@/components/ClientArticlesSection';
+import { pushToDataLayer } from '@/lib/gtm';
 import { 
   ShoppingCart, 
   Plus, 
@@ -671,6 +673,13 @@ ${customerDetails ? `${customerDetails}\n` : ''}
   }, [rentalRates, customerInfo, rentalRooms, totalRentalBeds, monthlyRentalTotal, buyEquivalentTotal, depositTotal]);
 
   const handleSendQuotationToLine = async () => {
+    setOrderError('');
+    if (!customerInfo.phone.trim()) {
+      setOrderError('กรุณากรอกเบอร์โทรศัพท์สำหรับติดต่อกลับครับ');
+      return;
+    }
+    const ok = await submitOrderWebhook('quotation');
+    if (!ok) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(fullQuotationMessage);
@@ -680,7 +689,6 @@ ${customerDetails ? `${customerDetails}\n` : ''}
     } catch (e) {
       console.warn('Clipboard write failed:', e);
     }
-    submitOrderWebhook('quotation');
     const targetUrl = getLineShareUrl(fullQuotationMessage);
     if (typeof window !== 'undefined') {
       window.open(targetUrl, '_blank');
@@ -696,6 +704,9 @@ ${customerDetails ? `${customerDetails}\n` : ''}
   };
 
   const handleSendRentalToLine = async () => {
+    setOrderError('');
+    const ok = await submitOrderWebhook('rental');
+    if (!ok) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(fullRentalMessage);
@@ -705,7 +716,6 @@ ${customerDetails ? `${customerDetails}\n` : ''}
     } catch (e) {
       console.warn('Clipboard write failed:', e);
     }
-    submitOrderWebhook('rental');
     const targetUrl = getLineShareUrl(fullRentalMessage);
     if (typeof window !== 'undefined') {
       window.open(targetUrl, '_blank');
@@ -722,11 +732,27 @@ ${customerDetails ? `${customerDetails}\n` : ''}
 
   // Automated Webhook Order & Quotation Dispatcher
   const [isSubmittingOrder, setIsSubmittingOrder] = useState<boolean>(false);
+  const [orderError, setOrderError] = useState<string>('');
 
-  const submitOrderWebhook = async (type: 'purchase' | 'quotation' | 'rental') => {
+  const trackCta = (buttonName: string, leadType = 'cta_click') => {
+    pushToDataLayer({
+      event: 'cta_click',
+      lead_type: leadType,
+      button_name: buttonName,
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const submitOrderWebhook = async (type: 'purchase' | 'quotation' | 'rental'): Promise<boolean> => {
+    setOrderError('');
+    if ((type === 'purchase' || type === 'quotation') && !customerInfo.phone.trim()) {
+      setOrderError('กรุณากรอกเบอร์โทรศัพท์สำหรับติดต่อกลับครับ');
+      return false;
+    }
+
     try {
       setIsSubmittingOrder(true);
-      await fetch('/api/orders', {
+      const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -734,7 +760,7 @@ ${customerDetails ? `${customerDetails}\n` : ''}
           quotationNumber,
           customerInfo: {
             name: customerInfo.name || (type === 'rental' ? 'ลูกค้าโรงแรม (ขอข้อมูลบริการเช่า)' : 'ผู้ติดต่อโครงการ'),
-            phone: customerInfo.phone || '086-461-4614',
+            phone: customerInfo.phone.trim(),
             businessName: customerInfo.businessName || '',
             taxId: customerInfo.taxId || '',
             address: customerInfo.address || '',
@@ -756,8 +782,22 @@ ${customerDetails ? `${customerDetails}\n` : ''}
           pageSource: 'tandj-bedding',
         }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to submit order');
+      }
+      pushToDataLayer({
+        event: type === 'purchase' ? 'purchase' : 'generate_lead',
+        lead_type: type,
+        button_name: `submit_${type}`,
+        value: type === 'rental' ? monthlyRentalTotal : grandTotal,
+        currency: 'THB',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      return true;
     } catch (err) {
       console.error('Order dispatch error:', err);
+      setOrderError('ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้งหรือโทร 086-461-4614 โดยตรงครับ');
+      return false;
     } finally {
       setIsSubmittingOrder(false);
     }
@@ -775,7 +815,7 @@ ${customerDetails ? `${customerDetails}\n` : ''}
             <span className="truncate">SUCCESS LAUNDRY AND HOTEL SUPPLY • โรงงานผลิตและจัดจำหน่ายสิ่งทอโรงแรม รีสอร์ท ครบวงจร</span>
           </div>
           <div className="hidden sm:flex items-center gap-4 text-xs font-medium shrink-0">
-            <a href={phoneCallUrl} className="hover:text-amber-400 flex items-center gap-1.5 transition">
+            <a href={phoneCallUrl} onClick={() => trackCta('topbar_call', 'phone_click')} className="hover:text-amber-400 flex items-center gap-1.5 transition">
               <PhoneCall className="w-3.5 h-3.5 text-amber-400" /> {phoneDisplay}
             </a>
             <span className="text-slate-600">•</span>
@@ -793,9 +833,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
           {/* Brand & Logo */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-white shadow-sm border border-amber-400/50 shrink-0 flex items-center justify-center p-0.5">
-              <img
+              <Image
                 src="/images/tandj/success-logo.jpg"
                 alt="บจก.ซัคเซสลอนดรี้ แอนด์ โฮเทลซัพพลายส์"
+                width={48}
+                height={48}
                 className="w-full h-full object-contain rounded-full"
               />
             </div>
@@ -995,12 +1037,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   <span>SUCCESS LAUNDRY & HOTEL SUPPLY • LINEN RENTAL SERVICE</span>
                 </div>
                 
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
                   โมเดลเช่าชุดเครื่องนอนโรงแรม <br className="hidden sm:inline" />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-yellow-400">
                     เริ่มต้นเพียงวันละ 3 บาท / เตียง
                   </span>
-                </h1>
+                </h2>
 
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                   ทางเลือกใหม่ที่ดีที่สุดสำหรับ โรงแรม รีสอร์ท พูลวิลล่า และเซอร์วิสอพาร์ตเมนต์ 
@@ -1552,10 +1594,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs hover:shadow-lg transition block"
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-slate-100 relative">
-                    <img
+                    <Image
                       src="/images/tandj/catalog/rental-overview.jpg"
                       alt="โบรชัวร์บริการเช่าชุดเครื่องนอนโรงแรม ซัคเซสลอนดรี้"
-                      className="w-full h-full object-contain group-hover:scale-102 transition duration-300"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain group-hover:scale-102 transition duration-300"
                     />
                   </div>
                   <div className="p-4 bg-white border-t border-slate-100 flex items-center justify-between">
@@ -1574,10 +1618,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs hover:shadow-lg transition block"
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-slate-100 relative">
-                    <img
+                    <Image
                       src="/images/tandj/catalog/rental-packages.jpg"
                       alt="แพ็กเกจระยะสัญญาและอัตราค่าเช่า ซัคเซสลอนดรี้"
-                      className="w-full h-full object-contain group-hover:scale-102 transition duration-300"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain group-hover:scale-102 transition duration-300"
                     />
                   </div>
                   <div className="p-4 bg-white border-t border-slate-100 flex items-center justify-between">
@@ -1611,10 +1657,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   <div>
                     {/* Image Area */}
                     <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
-                      <img
+                      <Image
                         src={prod.image}
                         alt={prod.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {prod.badge && (
                         <div className="absolute top-2.5 left-2.5">
@@ -1736,7 +1784,7 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   {filteredProducts.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50/80 transition">
                       <td className="py-3 px-4 w-16">
-                        <img src={p.image} alt={p.name} className="w-12 h-12 object-cover rounded-lg border border-slate-200" />
+                        <Image src={p.image} alt={p.name} width={48} height={48} className="w-12 h-12 object-cover rounded-lg border border-slate-200" />
                       </td>
                       <td className="py-3 px-4 font-bold text-slate-900">
                         {p.name}
@@ -1785,9 +1833,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
               <div className="lg:col-span-7 space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 rounded-full overflow-hidden bg-white shadow-sm border border-amber-400 shrink-0 p-0.5">
-                    <img
+                    <Image
                       src="/images/tandj/success-logo.jpg"
                       alt="บจก.ซัคเซสลอนดรี้ แอนด์ โฮเทลซัพพลายส์"
+                      width={56}
+                      height={56}
                       className="w-full h-full object-contain rounded-full"
                     />
                   </div>
@@ -1960,9 +2010,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                           key={item.id}
                           className="p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3"
                         >
-                          <img
+                          <Image
                             src={item.image}
                             alt={item.name}
+                            width={64}
+                            height={64}
                             className="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-lg border border-slate-200 shrink-0"
                           />
 
@@ -2182,9 +2234,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                   <div className="p-4 sm:p-6 rounded-2xl bg-white border border-slate-300 shadow-sm space-y-4 font-sans text-xs">
                     <div className="flex flex-col sm:flex-row justify-between items-start gap-3 border-b border-slate-200 pb-4">
                       <div className="flex items-start gap-3">
-                        <img
+                        <Image
                           src="/images/tandj/success-logo.jpg"
                           alt="บจก.ซัคเซสลอนดรี้ แอนด์ โฮเทลซัพพลายส์"
+                          width={56}
+                          height={56}
                           className="w-14 h-14 rounded-full object-cover border border-amber-300 shadow-xs shrink-0 mt-0.5"
                         />
                         <div>
@@ -2273,6 +2327,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
 
                   {/* Quote Actions */}
                   <div className="space-y-3 pt-2">
+                    {orderError && (
+                      <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-medium">
+                        {orderError}
+                      </div>
+                    )}
                     {copiedQuoteText && (
                       <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-800 text-xs font-medium flex items-center gap-2 animate-in fade-in">
                         <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -2468,9 +2527,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                         />
                         {customerInfo.slipPreview ? (
                           <div className="space-y-2">
-                            <img
+                            <Image
                               src={customerInfo.slipPreview}
                               alt="Slip Preview"
+                              width={112}
+                              height={160}
+                              unoptimized
                               className="w-28 h-auto max-h-40 object-contain mx-auto rounded border border-slate-200"
                             />
                             <span className="text-emerald-600 font-bold block text-xs">
@@ -2494,16 +2556,24 @@ ${customerDetails ? `${customerDetails}\n` : ''}
 
                   {/* Submit Order & Payment */}
                   <div className="space-y-3">
+                    {orderError && (
+                      <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-medium">
+                        {orderError}
+                      </div>
+                    )}
                     <button
                       type="button"
                       disabled={isSubmittingOrder}
                       onClick={async () => {
-                        if (!customerInfo.name || !customerInfo.phone) {
-                          alert('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับจัดส่งสินค้าครับ');
+                        setOrderError('');
+                        if (!customerInfo.name.trim() || !customerInfo.phone.trim()) {
+                          setOrderError('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับจัดส่งสินค้าครับ');
                           return;
                         }
-                        await submitOrderWebhook('purchase');
-                        setCheckoutStep('success');
+                        const ok = await submitOrderWebhook('purchase');
+                        if (ok) {
+                          setCheckoutStep('success');
+                        }
                       }}
                       className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-amber-300 font-bold text-sm shadow-xl flex items-center justify-center gap-2 transition cursor-pointer"
                     >
@@ -2526,7 +2596,12 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                       )}
                       target="_blank"
                       rel="noreferrer"
-                      onClick={() => {
+                      onClick={(e) => {
+                        if (!customerInfo.phone.trim()) {
+                          e.preventDefault();
+                          setOrderError('กรุณากรอกเบอร์โทรศัพท์สำหรับติดต่อกลับครับ');
+                          return;
+                        }
                         if (typeof navigator !== 'undefined' && navigator.clipboard) {
                           navigator.clipboard.writeText(`สวัสดีครับ ขอแจ้งโอนเงิน บจก.ซัคเซสลอนดรี้ สำหรับ ${customerInfo.name || 'ลูกค้า'} ยอดเงิน ฿${grandTotal.toLocaleString()} บาท พร้อมส่งสลิปครับ`);
                         }
@@ -2622,9 +2697,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full overflow-hidden bg-white p-0.5 border border-amber-400 shrink-0">
-                  <img
+                  <Image
                     src="/images/tandj/success-logo.jpg"
                     alt="บจก.ซัคเซสลอนดรี้ แอนด์ โฮเทลซัพพลายส์"
+                    width={48}
+                    height={48}
                     className="w-full h-full object-contain rounded-full"
                   />
                 </div>
@@ -2719,6 +2796,7 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                       href={lineUrl}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() => trackCta('footer_line_oa', 'line_click')}
                       className="text-emerald-400 font-bold hover:underline transition text-sm flex items-center gap-1.5"
                     >
                       <MessageCircle className="w-4 h-4" />
@@ -2726,9 +2804,11 @@ ${customerDetails ? `${customerDetails}\n` : ''}
                     </a>
                   </div>
                   <div className="mt-2 flex items-center gap-2.5 bg-slate-950/80 p-2 rounded-xl border border-slate-800">
-                    <img
+                    <Image
                       src="/images/tandj/line-oa-qr.png"
                       alt="LINE Official Account QR Code"
+                      width={56}
+                      height={56}
                       className="w-14 h-14 rounded-lg bg-white p-1"
                     />
                     <div className="text-[11px] text-slate-400 leading-tight">

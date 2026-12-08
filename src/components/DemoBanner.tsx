@@ -15,6 +15,8 @@ import {
   Flame,
   CheckCircle2
 } from 'lucide-react';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
+import TrackableLineButton from '@/components/TrackableLineButton';
 
 export interface DemoBannerProps {
   clientName: string;
@@ -90,9 +92,9 @@ export function useDemoMode({
   // SalesDesk AI Official Contact Override in Demo Mode
   const salesdeskPhone = '081-772-6444';
   const salesdeskPhoneRaw = '0817726444';
-  const salesdeskLine = `https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent(
+  const salesdeskLine = buildSalesDeskLineUrl(
     `สวัสดีครับ สนใจเปิดใช้งานเว็บไซต์จริงของ ${clientName} ครับ (ติดต่อจากตัวอย่างเซลเพจ)`
-  )}`;
+  );
 
   return {
     isDemo,
@@ -112,14 +114,12 @@ export default function DemoBanner({
   forceDemo = true,
   daysLimit = 7
 }: DemoBannerProps) {
-  const [mounted, setMounted] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
-  const [isDemo, setIsDemo] = useState(true);
+  const [isDemo, setIsDemo] = useState(forceDemo);
   const [isExpired, setIsExpired] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({ days: 7, hours: 0, minutes: 0, seconds: 0 });
+  const [timeLeft, setTimeLeft] = useState({ days: daysLimit, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
-    setMounted(true);
     const params = new URLSearchParams(window.location.search);
     if (params.get('live') === 'true' || params.get('demo') === 'false') {
       setIsDemo(false);
@@ -157,11 +157,11 @@ export default function DemoBanner({
     return () => clearInterval(timer);
   }, [pageKey, daysLimit]);
 
-  if (!mounted || !isDemo) return null;
+  if (!isDemo) return null;
 
-  const claimLineUrl = `https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent(
+  const claimLineUrl = buildSalesDeskLineUrl(
     `สวัสดีครับ สนใจเปิดใช้งานเว็บไซต์จริงของ ${clientName} ครับ (จากหน้าพรีวิวตัวอย่าง)`
-  )}`;
+  );
 
   return (
     <>
@@ -195,15 +195,15 @@ export default function DemoBanner({
 
             {/* Right: CTA & Dismiss Button */}
             <div className="flex items-center gap-2 shrink-0">
-              <a
+              <TrackableLineButton
                 href={claimLineUrl}
-                target="_blank"
-                rel="noreferrer"
+                buttonName="demo_banner_claim_line"
+                customParams={{ demo_client: pageKey }}
                 className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-lg bg-white text-slate-950 font-black text-xs hover:bg-amber-300 transition-all shadow-md flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span>ปลดล็อกใช้งานจริง</span>
                 <ChevronRight className="w-3.5 h-3.5" />
-              </a>
+              </TrackableLineButton>
 
               <button
                 onClick={() => setIsDismissed(true)}
@@ -272,16 +272,16 @@ export default function DemoBanner({
             </div>
 
             <div className="space-y-3 pt-2">
-              <a
+              <TrackableLineButton
                 href={claimLineUrl}
-                target="_blank"
-                rel="noreferrer"
+                buttonName="demo_expired_claim_line"
+                customParams={{ demo_client: pageKey }}
                 className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 hover:from-amber-400 hover:to-yellow-300 transition active:scale-98"
               >
                 <MessageCircle className="w-5 h-5 text-slate-950" />
                 <span>ติดต่อขอต่ออายุ / เปิดใช้งานจริงผ่าน LINE</span>
                 <ArrowRight className="w-4 h-4 text-slate-950" />
-              </a>
+              </TrackableLineButton>
 
               <a
                 href="tel:0817726444"

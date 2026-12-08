@@ -37,9 +37,6 @@ export const metadata: Metadata = {
   title: 'SalesDesk Sites — สตูดิโอออกแบบเว็บไซต์และเซลเพจพรีเมียมด้วย AI',
   description:
     'ยกระดับธุรกิจของคุณสู่เว็บไซต์และเซลเพจระดับพรีเมียม โครงสร้างจิตวิทยาปิดการขาย Cinematic Hero โหลดเร็ว 0.8 วิ รองรับมือถือ 100% พร้อมระบบ Conversion Tracking ครบวงจร',
-  alternates: {
-    canonical: siteUrl,
-  },
   openGraph: {
     title: 'SalesDesk Sites — สตูดิโอออกแบบเว็บไซต์และเซลเพจพรีเมียมด้วย AI',
     description:

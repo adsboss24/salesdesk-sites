@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    formats: ['image/avif', 'image/webp'],
     qualities: [75, 90],
     remotePatterns: [
       {
@@ -25,6 +26,30 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/minmax-media",
+        destination: "https://minmax-salesdesk.vercel.app/",
+        permanent: true,
+      },
+      {
+        source: "/minmax-media/:path*",
+        destination: "https://minmax-salesdesk.vercel.app/",
+        permanent: true,
+      },
+      {
+        source: "/ice-benz-ttc-ubon",
+        destination: "https://smart-ttc-motor-ubon.vercel.app/",
+        permanent: true,
+      },
+      {
+        source: "/ice-benz-ttc-ubon/:path*",
+        destination: "https://smart-ttc-motor-ubon.vercel.app/",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

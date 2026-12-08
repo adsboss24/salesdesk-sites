@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { 
   ShoppingCart, 
@@ -43,6 +44,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { getAllSupperSurfacePosts } from '@/lib/supper-surface-posts';
+import { pushToDataLayer } from '@/lib/gtm';
 
 export interface CartItem {
   id: string;
@@ -98,6 +100,16 @@ export default function SupperSurfaceSalesPage() {
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSubmittingLead, setIsSubmittingLead] = useState<boolean>(false);
+  const [leadSubmitError, setLeadSubmitError] = useState<string>('');
+
+  const trackCta = (buttonName: string, leadType = 'cta_click') => {
+    pushToDataLayer({
+      event: 'cta_click',
+      lead_type: leadType,
+      button_name: buttonName,
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
 
   // In-Page Interactive E-Catalog Lookbook State
   const [selectedCatalogId, setSelectedCatalogId] = useState<number>(1);
@@ -961,6 +973,7 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
   // 1. Submit Quotation to API & Handoff to Khun L's LINE
   const handleSendQuotationToLine = async () => {
     setIsSubmittingLead(true);
+    setLeadSubmitError('');
     const quoteSummary = generateQuotationSummaryText();
 
     // 1. Copy formatted quote to clipboard for instant pasting into LINE
@@ -973,7 +986,7 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
 
     // 2. Dispatch to /api/leads so it logs in database and webhook
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -986,20 +999,32 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
           pageSource: 'Supper Surface (บจก. เฟมไลน์ โปร์ดักส์)',
         }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to submit quotation lead');
+      }
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'quotation_request',
+        button_name: 'send_quotation_to_line',
+        value: grandTotal,
+        currency: 'THB',
+        page_location: window.location.href,
+      });
+      // 3. Open Khun L's verified LINE account directly
+      window.open(lineUrl, '_blank');
+      setCheckoutStep('success');
     } catch (err) {
       console.error('Lead submission error:', err);
+      setLeadSubmitError('ไม่สามารถส่งข้อมูลใบเสนอราคาได้ กรุณาลองใหม่อีกครั้งหรือโทร 066-168-5157 โดยตรงครับ');
     } finally {
       setIsSubmittingLead(false);
     }
-
-    // 3. Open Khun L's verified LINE account directly
-    window.open(lineUrl, '_blank');
-    setCheckoutStep('success');
   };
 
   // 2. Confirm Payment & Handoff to Khun L's LINE
   const handleConfirmPayment = async () => {
     setIsSubmittingLead(true);
+    setLeadSubmitError('');
     const paymentSummary = `[แจ้งชำระเงินค่าสินค้า - บจก. เฟมไลน์ โปร์ดักส์]
 เลขที่อ้างอิง: ${quoteRef}
 ----------------------------------
@@ -1017,7 +1042,7 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
     } catch (err) {}
 
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1030,14 +1055,25 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
           pageSource: 'Supper Surface (บจก. เฟมไลน์ โปร์ดักส์)',
         }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to submit payment confirmation');
+      }
+      pushToDataLayer({
+        event: 'purchase',
+        lead_type: 'payment_confirmation',
+        button_name: 'confirm_payment',
+        value: grandTotal,
+        currency: 'THB',
+        page_location: window.location.href,
+      });
+      window.open(lineUrl, '_blank');
+      setCheckoutStep('success');
     } catch (err) {
       console.error('Lead submission error:', err);
+      setLeadSubmitError('ไม่สามารถบันทึกการแจ้งชำระเงินได้ กรุณาลองใหม่อีกครั้งหรือโทร 066-168-5157 โดยตรงครับ');
     } finally {
       setIsSubmittingLead(false);
     }
-
-    window.open(lineUrl, '_blank');
-    setCheckoutStep('success');
   };
 
   return (
@@ -1264,10 +1300,13 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
         
         {/* Full-Bleed 16:9 Cinematic Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/suppersurface/hero-cinematic.jpg"
             alt="Supper Surface by Fameline นวัตกรรมวัสดุปิดผิวสถาปัตยกรรม Facade หินวีเนียร์ MCM ฝ้า ระแนง คอมโพสิต นิชิฮะ"
-            className="w-full h-full object-cover object-[75%_center] sm:object-center brightness-105 contrast-[1.04] transition-all duration-700"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[75%_center] sm:object-center brightness-105 contrast-[1.04] transition-all duration-700"
           />
           
           {/* Desktop Left Scrim: Darkens left side for text readability while leaving right 50% totally open */}
@@ -1310,6 +1349,7 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-3">
               <a
                 href="#minimall-catalog"
+                onClick={() => trackCta('hero_browse_catalog', 'scroll_catalog')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4 text-slate-950" />
@@ -1318,6 +1358,7 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
               
               <a
                 href={salePhoneCallUrl}
+                onClick={() => trackCta('hero_call_sales', 'phone_click')}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-semibold text-sm sm:text-base border border-slate-700 shadow-md backdrop-blur-md transition"
               >
                 <PhoneCall className="w-4 h-4 text-amber-400" />
@@ -1554,10 +1595,12 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
 
                   {/* Image Container */}
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-950">
-                    <img
+                    <Image
                       src={product.image}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-85" />
                     
@@ -1675,9 +1718,11 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
                     <tr key={product.id} className="hover:bg-slate-800/50 transition">
                       <td className="p-3.5">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Image
                             src={product.image}
                             alt={product.name}
+                            width={48}
+                            height={48}
                             className="w-12 h-12 rounded-lg object-cover bg-slate-950 shrink-0 border border-slate-800 shadow"
                           />
                           <div>
@@ -1914,10 +1959,12 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
                   
                   {/* Left Spread: High-Res Spec Graphic & Visual */}
                   <div className="relative aspect-[16/11] rounded-xl overflow-hidden bg-slate-950 border border-slate-800/90 shadow-xl group">
-                    <img
+                    <Image
                       src={activeCatalogPage === 1 ? activeCatalog.image : (activeCatalog.galleryImage || activeCatalog.image)}
                       alt={activeCatalog.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-85" />
                     
@@ -2210,10 +2257,12 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
               >
                 <div>
                   <Link href={`/supper-surface/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-slate-950">
-                    <img
+                    <Image
                       src={post.featuredImage}
                       alt={post.imageAlt}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute top-2.5 left-2.5 bg-slate-950/80 border border-amber-500/30 text-amber-400 text-[10px] px-2 py-0.5 rounded font-bold backdrop-blur-md">
                       {post.categoryName}
@@ -2267,10 +2316,12 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
               {/* Left Column: Premium Architectural Showcase Photo */}
               <div className="lg:col-span-5 space-y-4 text-center">
                 <div className="relative aspect-[16/11] w-full max-w-md mx-auto rounded-2xl overflow-hidden border border-amber-500/30 shadow-2xl group">
-                  <img
+                  <Image
                     src="/images/suppersurface/hero-facade.jpg"
                     alt="งานติดตั้งวัสดุปิดผิวสถาปัตยกรรมระดับพรีเมียม Fameline Products"
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 448px"
+                    className="object-cover group-hover:scale-105 transition duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent" />
                   
@@ -2465,9 +2516,11 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
                           key={item.id}
                           className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3 shadow"
                         >
-                          <img
+                          <Image
                             src={item.image}
                             alt={item.name}
+                            width={56}
+                            height={56}
                             className="w-14 h-14 rounded-lg object-cover shrink-0 border border-slate-800"
                           />
                           <div className="flex-1 min-w-0">
@@ -2781,6 +2834,11 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
             {/* Bottom Actions Bar */}
             {checkoutStep !== 'success' && (
               <div className="p-4 border-t border-slate-800 bg-slate-950 space-y-2">
+                {leadSubmitError && (
+                  <div role="alert" className="p-2.5 bg-red-950/70 border border-red-500/50 rounded-xl text-red-300 text-xs">
+                    {leadSubmitError}
+                  </div>
+                )}
                 {checkoutStep === 'cart' && (
                   <div className="flex gap-2">
                     <button
@@ -2882,10 +2940,12 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
             </div>
 
             <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
-              <img
+              <Image
                 src={activeModalCatalog.image}
                 alt={activeModalCatalog.title}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 768px) 100vw, 672px"
+                className="object-cover"
               />
               <div className="absolute top-3 left-3 bg-slate-950/80 px-2.5 py-1 rounded text-xs font-mono text-amber-400 font-bold border border-slate-800">
                 {activeModalCatalog.code}
@@ -2954,9 +3014,11 @@ ${cart.map((item, idx) => `${idx + 1}. ${item.name} (${item.code})\n   จำน
 
             {/* Official LINE QR Code with High-Quality Framing */}
             <div className="bg-white p-3 rounded-2xl inline-block shadow-xl border-4 border-amber-500/30">
-              <img
+              <Image
                 src="/images/suppersurface/line-qr.jpg"
                 alt="LINE QR Code คุณแอล Fameline (https://line.me/ti/p/8LzX_47dFe)"
+                width={224}
+                height={224}
                 className="w-56 h-56 object-contain"
               />
             </div>

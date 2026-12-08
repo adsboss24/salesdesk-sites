@@ -15,7 +15,9 @@ const NAV_LINKS = [
   { href: '/#faqs', label: 'คำถามที่พบบ่อย' },
 ];
 
-const LINE_HREF = 'https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
+
+const LINE_HREF = buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ');
 
 export default function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -39,7 +41,6 @@ export default function SiteHeader() {
             alt="SalesDesk AI Logo"
             width={40}
             height={40}
-            priority
             className="w-9 h-9 lg:w-10 lg:h-10 rounded-xl object-contain shadow-lg shadow-teal-500/20 bg-slate-900 border border-slate-700/60 p-1 shrink-0"
           />
           <span className="block leading-tight">

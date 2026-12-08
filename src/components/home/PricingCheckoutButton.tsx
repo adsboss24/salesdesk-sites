@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 interface PricingCheckoutButtonProps {
   planId: 'starter' | 'pro' | 'starter_monthly';
@@ -38,13 +39,13 @@ export default function PricingCheckoutButton({
         window.location.href = data.url;
       } else {
         window.open(
-          `https://line.me/R/ti/p/@fhu6688s?text=สนใจชำระเงินแพ็กเกจ_${planId}_ตัดบัตรเครดิตครับ`,
+          buildSalesDeskLineUrl(`สนใจชำระเงินแพ็กเกจ ${planId} ตัดบัตรเครดิตครับ`),
           '_blank'
         );
       }
     } catch {
       window.open(
-        `https://line.me/R/ti/p/@fhu6688s?text=สนใจชำระเงินแพ็กเกจ_${planId}_ตัดบัตรเครดิตครับ`,
+        buildSalesDeskLineUrl(`สนใจชำระเงินแพ็กเกจ ${planId} ตัดบัตรเครดิตครับ`),
         '_blank'
       );
     } finally {

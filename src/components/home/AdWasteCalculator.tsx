@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Calculator, MessageCircle, TrendingUp, AlertTriangle, Sparkles } from 'lucide-react';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import TrackableLineButton from '@/components/TrackableLineButton';
 
 type FunnelType = 'chat' | 'slow_web';
@@ -19,9 +20,9 @@ export default function AdWasteCalculator() {
   const projectedExtraOrders = Math.max(1, Math.round(recoveredBudget / (avgOrderValue * 0.35)));
   const projectedExtraRevenue = projectedExtraOrders * avgOrderValue;
 
-  const lineHref = `https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent(
+  const lineHref = buildSalesDeskLineUrl(
     `สวัสดีครับ สนใจทำเซลเพจลดค่าแอดรั่วไหล งบยิงแอดประมาณ ฿${monthlyBudget.toLocaleString()}/เดือนครับ`
-  )}`;
+  );
 
   return (
     <section

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { 
   Sparkles, 
@@ -32,6 +33,13 @@ import SiteHeader from '@/components/SiteHeader';
 import MobileActionBar from '@/components/MobileActionBar';
 import LeadForm from '@/components/LeadForm';
 import { getAllPosts } from '@/lib/posts';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://sites.salesdesk-ai.com',
+  },
+};
 
 export default function HomePage() {
   const posts = getAllPosts();
@@ -135,8 +143,8 @@ export default function HomePage() {
         ],
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: 13.765,
-          longitude: 100.57,
+          latitude: 15.1186,
+          longitude: 104.3220,
         },
         openingHoursSpecification: {
           '@type': 'OpeningHoursSpecification',
@@ -152,7 +160,7 @@ export default function HomePage() {
           opens: '00:00',
           closes: '23:59',
         },
-        sameAs: ['https://line.me/R/ti/p/@fhu6688s'],
+        sameAs: [buildSalesDeskLineUrl()],
       },
       {
         '@type': 'FAQPage',
@@ -263,7 +271,6 @@ export default function HomePage() {
                   src="/images/hero-desktop.png"
                   alt="ทีมงาน SalesDesk Sites กับระบบ AI วิเคราะห์ยอดขาย"
                   fill
-                  priority
                   quality={90}
                   sizes="(max-width: 640px) 100vw, 640px"
                   className="object-cover object-[78%_center]"
@@ -325,7 +332,7 @@ export default function HomePage() {
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <TrackableLineButton
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+                  href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}
                   buttonName="hero_mobile_line"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900/90 text-white font-medium text-sm border border-white/20 backdrop-blur-md active:scale-95"
                 >
@@ -654,7 +661,7 @@ export default function HomePage() {
 
               <div className="space-y-2">
                 <TrackableLineButton 
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สนใจแพ็กเกจStarterSalepageครับ" 
+                  href={buildSalesDeskLineUrl('สนใจแพ็กเกจStarterSalepageครับ')} 
                   buttonName="pricing_starter_2990"
                   leadValue={2990}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm border border-slate-700 transition active:scale-95 cursor-pointer shadow-md"
@@ -738,7 +745,7 @@ export default function HomePage() {
 
               <div className="space-y-2">
                 <TrackableLineButton 
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สนใจแพ็กเกจProfessionalBusinessครับ" 
+                  href={buildSalesDeskLineUrl('สนใจแพ็กเกจProfessionalBusinessครับ')} 
                   buttonName="pricing_pro_4990"
                   leadValue={4990}
                   className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-sm shadow-xl shadow-teal-500/25 transition active:scale-95 cursor-pointer"
@@ -822,7 +829,7 @@ export default function HomePage() {
               </div>
 
               <TrackableLineButton
-                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจแพ็กเกจEnterpriseครับ"
+                href={buildSalesDeskLineUrl('สนใจแพ็กเกจEnterpriseครับ')}
                 buttonName="pricing_enterprise_9900"
                 leadValue={9900}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm border border-slate-700 transition active:scale-95 cursor-pointer"
@@ -860,7 +867,7 @@ export default function HomePage() {
 
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full lg:w-auto relative z-10">
               <TrackableLineButton 
-                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจข้อเสนอพิเศษเริ่มต้นรายเดือน_490บาทครับ" 
+                href={buildSalesDeskLineUrl('สนใจข้อเสนอพิเศษเริ่มต้นรายเดือน_490บาทครับ')} 
                 buttonName="pricing_monthly_490"
                 leadValue={490}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-amber-500/20 transition active:scale-95 cursor-pointer whitespace-nowrap"
@@ -891,7 +898,7 @@ export default function HomePage() {
               </div>
             </div>
             <TrackableLineButton
-              href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการให้ทีมงานจัดทำตัวอย่างหน้าเว็บร้านค้าของผมให้ชมฟรีก่อนครับ"
+              href={buildSalesDeskLineUrl('ต้องการให้ทีมงานจัดทำตัวอย่างหน้าเว็บร้านค้าของผมให้ชมฟรีก่อนครับ')}
               buttonName="pricing_free_mockup_line"
               className="px-6 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-bold text-xs sm:text-sm whitespace-nowrap shadow-md cursor-pointer"
             >
@@ -992,7 +999,7 @@ export default function HomePage() {
           <div className="pt-4 space-y-5">
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <TrackableLineButton
-                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+                href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}
                 buttonName="final_bottom_cta_line"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-base shadow-xl shadow-teal-500/25 transition transform active:scale-95 cursor-pointer min-h-12"
               >

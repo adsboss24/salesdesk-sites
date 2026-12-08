@@ -18,10 +18,14 @@ export const metadata: Metadata = {
     'ซันเดโก',
     'Sandeco Thailand',
   ],
+  alternates: {
+    canonical: 'https://sites.salesdesk-ai.com/sandeco-wine-barrel',
+  },
   openGraph: {
     title: 'ถังไวน์ไม้โอ๊คฝรั่งเศสมือสอง Bordeaux 225L | บจก. ซันเดโก (ประเทศไทย)',
     description:
       'ถังไวน์ไม้โอ๊คแท้จากแคว้นบอร์โด ฝรั่งเศส ขนาด 225 ลิตร หนา 27 มม. สำหรับหมักบ่มเครื่องดื่มชั้นเลิศ และตกแต่งสร้างบรรยากาศชาโตว์หรูหรา สั่งซื้อออนไลน์และขอใบเสนอราคาได้ทันที',
+    url: 'https://sites.salesdesk-ai.com/sandeco-wine-barrel',
     siteName: 'บจก. ซันเดโก (ประเทศไทย)',
     locale: 'th_TH',
     type: 'website',

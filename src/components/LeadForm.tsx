@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Send, Loader2, CheckCircle2, AlertCircle, MessageCircle } from 'lucide-react';
 import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import TrackableLineButton from '@/components/TrackableLineButton';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
@@ -69,7 +70,7 @@ export default function LeadForm() {
           <span>{message}</span>
         </div>
         <TrackableLineButton
-          href="https://line.me/R/ti/p/@fhu6688s?text=ส่งข้อมูลขอใบเสนอราคาผ่านหน้าเว็บเรียบร้อยแล้วครับ"
+          href={buildSalesDeskLineUrl('ส่งข้อมูลขอใบเสนอราคาผ่านหน้าเว็บเรียบร้อยแล้วครับ')}
           buttonName="lead_form_success_line"
           className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-teal-500/40 bg-slate-950 hover:bg-slate-800 text-teal-300 font-bold text-xs sm:text-sm transition"
         >

@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import ClientArticlesSection from '@/components/ClientArticlesSection';
+import { pushToDataLayer } from '@/lib/gtm';
 import {
   HeartHandshake,
   ShieldCheck,
@@ -55,6 +57,7 @@ function MessengerIcon({ className = 'w-4 h-4' }: { className?: string }) {
 export default function NattananNursingCareSalepage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -64,7 +67,17 @@ export default function NattananNursingCareSalepage() {
     notes: '',
   });
 
+  const trackCta = (buttonName: string, leadType = 'cta_click') => {
+    pushToDataLayer({
+      event: 'cta_click',
+      lead_type: leadType,
+      button_name: buttonName,
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
   const handleSelectPackage = (pkgName: string) => {
+    trackCta(`select_package_${pkgName}`, 'package_select');
     setFormData((prev) => ({ ...prev, roomPackage: pkgName }));
     const bookingEl = document.getElementById('booking');
     if (bookingEl) {
@@ -74,14 +87,15 @@ export default function NattananNursingCareSalepage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone) {
-      alert('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับติดต่อกลับครับ');
+    setSubmitError('');
+    if (!formData.name.trim() || !formData.phone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับติดต่อกลับครับ');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await fetch('/api/leads', {
+      const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -94,11 +108,20 @@ export default function NattananNursingCareSalepage() {
           pageSource: BRAND_NAME,
         }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to submit lead');
+      }
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'visit_booking',
+        button_name: 'submit_visit_booking',
+        page_location: window.location.href,
+      });
+      setIsSubmitted(true);
     } catch {
-      // Fallback gracefully if offline
+      setSubmitError('ระบบขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้งหรือโทร 090-958-9979 / แอด LINE โดยตรงครับ');
     } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
     }
   };
 
@@ -121,7 +144,7 @@ export default function NattananNursingCareSalepage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-teal-500 selection:text-white pb-24 md:pb-0 w-full max-w-full overflow-x-hidden">
+    <div id="top" className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-teal-500 selection:text-white pb-24 md:pb-0 w-full max-w-full overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -160,7 +183,7 @@ export default function NattananNursingCareSalepage() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Brand Name (NEVER shrink or truncate) */}
-          <a href="#" className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <a href="#top" className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-teal-500/20 shrink-0">
               <HeartHandshake className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
@@ -206,6 +229,7 @@ export default function NattananNursingCareSalepage() {
               href={LINE_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackCta('header_line', 'line_click')}
               className="inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-semibold text-xs sm:text-sm shadow-xs transition whitespace-nowrap shrink-0"
             >
               <LineIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -228,6 +252,7 @@ export default function NattananNursingCareSalepage() {
             </a>
             <a
               href="#booking"
+              onClick={() => trackCta('header_booking', 'scroll_booking')}
               className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs sm:text-sm shadow-md shadow-teal-700/20 transition whitespace-nowrap shrink-0"
             >
               <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -242,18 +267,23 @@ export default function NattananNursingCareSalepage() {
         {/* Background Layer */}
         <div className="absolute inset-0 z-0">
           {/* Mobile Full-Bleed Portrait Photo (3:4 Native Aspect Ratio fits mobile screen cleanly) */}
-          <img
+          <Image
             src="/images/nattanan-hero-couple.jpg"
             alt={BRAND_NAME}
-            className="lg:hidden w-full h-full object-cover object-[50%_28%] brightness-105 contrast-[1.03] transition-all duration-700"
+            fill
+            priority
+            sizes="100vw"
+            className="lg:hidden object-cover object-[50%_28%] brightness-105 contrast-[1.03] transition-all duration-700"
           />
           {/* Desktop Ambient Backdrop + Right-Side Framed Portrait Showcase */}
           <div className="hidden lg:block absolute inset-0 overflow-hidden">
-            <img
+            <Image
               src="/images/nattanan-hero-couple.jpg"
               alt=""
               aria-hidden="true"
-              className="w-full h-full object-cover object-center blur-2xl scale-110 opacity-30"
+              fill
+              sizes="100vw"
+              className="object-cover object-center blur-2xl scale-110 opacity-30"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/92 via-50% to-slate-950/55" />
           </div>
@@ -291,6 +321,7 @@ export default function NattananNursingCareSalepage() {
               <div className="hidden lg:flex flex-wrap items-center justify-start gap-2.5 pt-2">
                 <a
                   href="#booking"
+                  onClick={() => trackCta('hero_booking', 'scroll_booking')}
                   className="w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-teal-500/30 transition transform active:scale-95 whitespace-nowrap"
                 >
                   <Calendar className="w-4 h-4 shrink-0" />
@@ -301,6 +332,7 @@ export default function NattananNursingCareSalepage() {
                   href={LINE_URL}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('hero_line', 'line_click')}
                   className="w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#06C755]/25 transition transform active:scale-95 whitespace-nowrap"
                 >
                   <LineIcon className="w-4 h-4 shrink-0" />
@@ -310,6 +342,7 @@ export default function NattananNursingCareSalepage() {
                   href={MESSENGER_URL}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('hero_messenger', 'messenger_click')}
                   className="w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#0084FF]/25 transition transform active:scale-95 whitespace-nowrap"
                 >
                   <MessengerIcon className="w-4 h-4 shrink-0" />
@@ -317,6 +350,7 @@ export default function NattananNursingCareSalepage() {
                 </a>
                 <a
                   href={`tel:${PHONE_1_RAW}`}
+                  onClick={() => trackCta('hero_call_1', 'phone_click')}
                   className="w-auto inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-white font-bold text-sm border border-teal-500/40 backdrop-blur-md shadow-xs transition whitespace-nowrap"
                 >
                   <PhoneCall className="w-4 h-4 text-teal-400 shrink-0" />
@@ -348,11 +382,16 @@ export default function NattananNursingCareSalepage() {
             {/* Desktop Right Column: Uncropped Portrait Showcase of the Elderly Couple */}
             <div className="hidden lg:flex lg:col-span-5 justify-end">
               <div className="relative w-full max-w-[420px] rounded-3xl overflow-hidden border-2 border-teal-400/30 shadow-2xl shadow-slate-950/80 bg-slate-900/60 group">
-                <img
-                  src="/images/nattanan-hero-couple.jpg"
-                  alt={BRAND_NAME}
-                  className="w-full h-[490px] object-cover object-top brightness-105 contrast-[1.03] group-hover:scale-103 transition-transform duration-700"
-                />
+                <div className="relative w-full h-[490px]">
+                  <Image
+                    src="/images/nattanan-hero-couple.jpg"
+                    alt={BRAND_NAME}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 0px, 420px"
+                    className="object-cover object-top brightness-105 contrast-[1.03] group-hover:scale-103 transition-transform duration-700"
+                  />
+                </div>
                 <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-5">
                   <div className="flex items-center gap-2.5 text-white">
                     <div className="w-9 h-9 rounded-xl bg-teal-500/30 border border-teal-400/40 backdrop-blur-md flex items-center justify-center text-teal-300 shrink-0">
@@ -1196,6 +1235,12 @@ export default function NattananNursingCareSalepage() {
                     />
                   </div>
 
+                  {submitError && (
+                    <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-medium">
+                      {submitError}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -1340,9 +1385,11 @@ export default function NattananNursingCareSalepage() {
                 rel="noreferrer"
                 className="inline-flex items-center hover:opacity-90 transition shrink-0"
               >
-                <img
+                <Image
                   src="/images/salesdesk-ai-logo.png"
                   alt="SalesDesk AI"
+                  width={120}
+                  height={32}
                   className="h-7 sm:h-8 w-auto object-contain"
                 />
               </a>
@@ -1368,7 +1415,8 @@ export default function NattananNursingCareSalepage() {
         <div className="grid grid-cols-3 gap-1.5">
           <a
             href={`tel:${PHONE_1_RAW}`}
-            className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-teal-700 active:bg-teal-800 text-white font-bold text-[11px] shadow-md shadow-teal-700/20 whitespace-nowrap"
+            onClick={() => trackCta('mobile_bar_call', 'phone_click')}
+            className="flex items-center justify-center gap-1 min-h-11 py-2.5 px-2 rounded-xl bg-teal-700 active:bg-teal-800 text-white font-bold text-[11px] shadow-md shadow-teal-700/20 whitespace-nowrap"
           >
             <PhoneCall className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <span>โทรด่วน</span>
@@ -1377,7 +1425,8 @@ export default function NattananNursingCareSalepage() {
             href={LINE_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-[#06C755] active:bg-[#05b34c] text-white font-bold text-[11px] shadow-md shadow-[#06C755]/20 whitespace-nowrap"
+            onClick={() => trackCta('mobile_bar_line', 'line_click')}
+            className="flex items-center justify-center gap-1 min-h-11 py-2.5 px-2 rounded-xl bg-[#06C755] active:bg-[#05b34c] text-white font-bold text-[11px] shadow-md shadow-[#06C755]/20 whitespace-nowrap"
           >
             <LineIcon className="w-3.5 h-3.5 shrink-0" />
             <span>แอด LINE</span>
@@ -1386,7 +1435,8 @@ export default function NattananNursingCareSalepage() {
             href={MESSENGER_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-[#0084FF] active:bg-[#0073e6] text-white font-bold text-[11px] shadow-md shadow-[#0084FF]/20 whitespace-nowrap"
+            onClick={() => trackCta('mobile_bar_messenger', 'messenger_click')}
+            className="flex items-center justify-center gap-1 min-h-11 py-2.5 px-2 rounded-xl bg-[#0084FF] active:bg-[#0073e6] text-white font-bold text-[11px] shadow-md shadow-[#0084FF]/20 whitespace-nowrap"
           >
             <MessengerIcon className="w-3.5 h-3.5 shrink-0" />
             <span>Messenger</span>

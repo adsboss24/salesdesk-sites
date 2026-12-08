@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Wine,
@@ -43,7 +44,7 @@ const ADDRESS_TEXT = '23 หมู่ 2 ต.บ้านสิงห์ อ.โ�
 const FACEBOOK_PAGE_URL =
   'https://www.facebook.com/people/%E0%B8%96%E0%B8%B1%E0%B8%87%E0%B9%84%E0%B8%A7%E0%B8%99%E0%B9%8C%E0%B9%84%E0%B8%A1%E0%B9%82%E0%B8%AD%E0%B9%8A%E0%B8%84%E0%B8%9D%E0%B8%A3%E0%B8%B1%E0%B9%88%E0%B8%87%E0%B9%80%E0%B8%A8%E0%B8%AA%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%AD%E0%B8%87/61579054171407/';
 const LINE_OA_ID = '@218klnww';
-const LINE_OA_URL = `https://line.me/R/ti/p/${LINE_OA_ID}?text=สนใจถังไวน์ไม้โอ๊คฝรั่งเศส225L_บจก.ซันเดโก`;
+const LINE_OA_URL = `https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจถังไวน์ไม้โอ๊คฝรั่งเศส225L_บจก.ซันเดโก')}`;
 const LINE_ID = ''; // เว้นว่างไว้ตามคำสั่งบอส
 
 function LineIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -204,6 +205,15 @@ export default function SandecoWineBarrelPage() {
     setTimeout(() => setCopiedAddress(false), 2500);
   };
 
+  const trackCta = (buttonName: string, leadType = 'cta_click') => {
+    pushToDataLayer({
+      event: 'cta_click',
+      lead_type: leadType,
+      button_name: buttonName,
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
   return (
     <div className="min-h-screen bg-stone-950 text-stone-100 font-sans antialiased selection:bg-amber-600 selection:text-white overflow-x-clip pb-20 lg:pb-0">
       {/* ------------------------------------------------------------- */}
@@ -280,6 +290,7 @@ export default function SandecoWineBarrelPage() {
               href={LINE_OA_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackCta('header_line_oa', 'line_click')}
               className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold whitespace-nowrap shrink-0 shadow-lg shadow-[#06C755]/20 transition"
             >
               <LineIcon className="w-4 h-4 shrink-0" />
@@ -358,10 +369,13 @@ export default function SandecoWineBarrelPage() {
       {/* ------------------------------------------------------------- */}
       <section id="top" className="relative min-h-[85vh] lg:min-h-[88vh] flex items-center justify-center overflow-hidden border-b border-stone-800">
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/sandeco/hero-bordeaux-cellar.jpg"
             alt="ถังไวน์ไม้โอ๊คฝรั่งเศส Bordeaux 225L ซันเดโก"
-            className="w-full h-full object-cover object-[75%_center] lg:object-right brightness-105 contrast-[1.02]"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[75%_center] lg:object-right brightness-105 contrast-[1.02]"
           />
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/90 via-45% to-transparent" />
           <div className="lg:hidden absolute inset-0 bg-gradient-to-b from-stone-950/95 via-stone-950/60 via-40% to-stone-950/95" />
@@ -394,6 +408,7 @@ export default function SandecoWineBarrelPage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 pt-2 w-full sm:w-auto">
                 <a
                   href={`tel:${PHONE_1_RAW}`}
+                  onClick={() => trackCta('hero_call', 'phone_click')}
                   className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold text-sm tracking-wide shadow-xl shadow-amber-900/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                 >
                   <PhoneCall className="w-4 h-4" />
@@ -403,6 +418,7 @@ export default function SandecoWineBarrelPage() {
                   href={LINE_OA_URL}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('hero_line_oa', 'line_click')}
                   className="px-6 py-3.5 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm shadow-xl shadow-[#06C755]/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                 >
                   <LineIcon className="w-4 h-4" />
@@ -481,11 +497,13 @@ export default function SandecoWineBarrelPage() {
                 onClick={() => setSelectedPhoto(photo)}
                 className="group relative rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 hover:border-amber-500/60 cursor-pointer transition-all duration-300 hover:shadow-2xl hover:shadow-black"
               >
-                <div className="aspect-[4/3] sm:aspect-[1/1] overflow-hidden bg-stone-950">
-                  <img
+                <div className="relative aspect-[4/3] sm:aspect-[1/1] overflow-hidden bg-stone-950">
+                  <Image
                     src={photo.src}
                     alt={photo.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 
@@ -530,11 +548,13 @@ export default function SandecoWineBarrelPage() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="max-h-[70vh] bg-stone-950 flex items-center justify-center overflow-hidden">
-              <img
+            <div className="relative h-[60vh] sm:h-[70vh] w-full bg-stone-950 overflow-hidden">
+              <Image
                 src={selectedPhoto.src}
                 alt={selectedPhoto.title}
-                className="max-h-[70vh] w-auto object-contain mx-auto"
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="object-contain"
               />
             </div>
 
@@ -716,10 +736,12 @@ export default function SandecoWineBarrelPage() {
             <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-amber-500/50 transition">
               <div>
                 <div className="aspect-square bg-stone-950 overflow-hidden relative">
-                  <img
+                  <Image
                     src="/images/sandeco/real-barrel-single.jpg"
                     alt="ถังไวน์ไม้โอ๊คฝรั่งเศส เกรดตกแต่ง"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-amber-600/90 text-stone-950 font-bold text-xs px-2.5 py-1 rounded">
                     เกรดตกแต่งสถานที่
@@ -737,6 +759,7 @@ export default function SandecoWineBarrelPage() {
                   href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดตกแต่ง 225L ครับ')}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('style_decor_line', 'line_click')}
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
                   <LineIcon className="w-4 h-4 text-[#06C755]" />
@@ -749,10 +772,12 @@ export default function SandecoWineBarrelPage() {
             <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-amber-500/50 transition">
               <div>
                 <div className="aspect-square bg-stone-950 overflow-hidden relative">
-                  <img
+                  <Image
                     src="/images/sandeco/barrel-craft-spirits.jpg"
                     alt="ถังไวน์ไม้โอ๊คฝรั่งเศส เกรดบ่มไวน์และสุรา"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-emerald-600/90 text-white font-bold text-xs px-2.5 py-1 rounded">
                     เกรดหมักบ่ม (Watertight)
@@ -770,6 +795,7 @@ export default function SandecoWineBarrelPage() {
                   href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจสอบถามถังไวน์เกรดบ่มไวน์และสุรา 225L ครับ')}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('style_aging_line', 'line_click')}
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
                   <LineIcon className="w-4 h-4 text-[#06C755]" />
@@ -782,10 +808,12 @@ export default function SandecoWineBarrelPage() {
             <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-amber-500/50 transition">
               <div>
                 <div className="aspect-square bg-stone-950 overflow-hidden relative">
-                  <img
+                  <Image
                     src="/images/sandeco/real-barrel-rack-1.jpg"
                     alt="ถังไวน์ดัดแปลงตู้บาร์ ชั้นวางขวดไวน์หมุน"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-amber-500 text-stone-950 font-bold text-xs px-2.5 py-1 rounded">
                     คัสตอมตู้บาร์หมุนในตัว
@@ -803,6 +831,7 @@ export default function SandecoWineBarrelPage() {
                   href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจงานคัสตอมถังไวน์ตู้บาร์หมุนครับ')}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('style_custom_line', 'line_click')}
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
                   <LineIcon className="w-4 h-4 text-[#06C755]" />
@@ -815,10 +844,12 @@ export default function SandecoWineBarrelPage() {
             <div className="bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-amber-500/50 transition">
               <div>
                 <div className="aspect-square bg-stone-950 overflow-hidden relative">
-                  <img
+                  <Image
                     src="/images/sandeco/barrel-decor-table.jpg"
                     alt="โต๊ะบาร์ถังไวน์ไม้โอ๊ค Bordeaux 225L"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-stone-800 text-amber-300 font-bold text-xs px-2.5 py-1 rounded">
                     โต๊ะบาร์ทรงสูง
@@ -836,6 +867,7 @@ export default function SandecoWineBarrelPage() {
                   href={`https://line.me/R/ti/p/${LINE_OA_ID}?text=${encodeURIComponent('สนใจโต๊ะบาร์ถังไวน์พร้อมท็อปโต๊ะครับ')}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackCta('style_table_line', 'line_click')}
                   className="w-full py-2.5 rounded-xl bg-stone-800 hover:bg-amber-600 hover:text-stone-950 text-stone-200 text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
                   <LineIcon className="w-4 h-4 text-[#06C755]" />
@@ -1108,7 +1140,7 @@ export default function SandecoWineBarrelPage() {
             <div>
               ออกแบบและพัฒนาโดย{' '}
               <a
-                href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+                href={`https://line.me/R/ti/p/@fhu6688s?text=${encodeURIComponent('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-amber-400 font-semibold underline hover:text-amber-300"
@@ -1127,6 +1159,7 @@ export default function SandecoWineBarrelPage() {
         <div className="grid grid-cols-2 gap-2">
           <a
             href={`tel:${PHONE_1_RAW}`}
+            onClick={() => trackCta('mobile_sticky_call', 'phone_click')}
             className="py-3 rounded-xl bg-stone-900 border border-amber-500/50 text-stone-100 flex items-center justify-center gap-2 text-xs font-bold active:scale-95 transition"
           >
             <PhoneCall className="w-4 h-4 text-amber-400" />
@@ -1137,6 +1170,7 @@ export default function SandecoWineBarrelPage() {
             href={LINE_OA_URL}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackCta('mobile_sticky_line', 'line_click')}
             className="py-3 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white flex items-center justify-center gap-2 text-xs font-black shadow-lg active:scale-95 transition"
           >
             <LineIcon className="w-4 h-4" />

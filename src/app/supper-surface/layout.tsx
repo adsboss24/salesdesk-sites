@@ -21,9 +21,15 @@ export const metadata: Metadata = {
     'Facade อลูมิเนียม',
     'ขอใบเสนอราคาวัสดุก่อสร้าง',
   ],
+  alternates: {
+    canonical: 'https://sites.salesdesk-ai.com/supper-surface',
+  },
   openGraph: {
     title: 'Supper Surface by Fameline | นวัตกรรมวัสดุปิดผิวสถาปัตยกรรมเกรดพรีเมียม',
     description: 'เลือกชมแคตตาล็อกวัสดุปิดผิวอาคาร หินวีเนียร์ MCM คอมโพสิต ฝ้า ระแนง นิชิฮะ พร้อมระบบขอใบเสนอราคาและสั่งซื้อในนามบริษัท โทร. 066-168-5157',
+    url: 'https://sites.salesdesk-ai.com/supper-surface',
+    siteName: 'Supper Surface by Fameline',
+    locale: 'th_TH',
     images: ['/images/suppersurface/hero-cinematic.jpg'],
     type: 'website',
   },

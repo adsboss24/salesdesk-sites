@@ -277,6 +277,7 @@ export default async function SupperSurfaceArticlePage({ params }: Props) {
               src="/images/suppersurface/hero-facade.jpg"
               alt="งานสถาปัตยกรรมระดับพรีเมียม Fameline Products"
               fill
+              sizes="144px"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />

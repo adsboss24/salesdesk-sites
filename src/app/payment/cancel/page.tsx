@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { AlertCircle, MessageCircle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { AlertCircle, MessageCircle, RefreshCw } from 'lucide-react';
 import PremiumFooter from '@/components/Footer';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function PaymentCancelPage() {
   return (
@@ -34,15 +36,14 @@ export default function PaymentCancelPage() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <a
-            href="https://line.me/R/ti/p/@fhu6688s?text=สวัสดีครับ_พบปัญหาขั้นตอนการชำระเงิน_ต้องการสอบถามเพิ่มเติมครับ"
-            target="_blank"
-            rel="noreferrer"
+          <TrackableLineButton
+            href={buildSalesDeskLineUrl('สวัสดีครับ พบปัญหาขั้นตอนการชำระเงิน ต้องการสอบถามเพิ่มเติมครับ')}
+            buttonName="payment_cancel_line"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-bold text-xs sm:text-sm transition"
           >
             <MessageCircle className="w-4 h-4 text-emerald-400" />
             <span>ติดต่อแอดมินใน LINE (@fhu6688s)</span>
-          </a>
+          </TrackableLineButton>
 
           <Link
             href="/#pricing"

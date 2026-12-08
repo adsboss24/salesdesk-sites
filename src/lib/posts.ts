@@ -135,7 +135,7 @@ export const posts: Post[] = [
         <p class="text-slate-300 mb-6 text-base max-w-2xl mx-auto">
           หยุดเผาเงินค่าแอดไปกับเว็บโหลดช้าและแชตที่ปิดการขายไม่ลง ให้ SalesDesk Sites ช่วยคุณสร้างหน้าเซลเพจความเร็ว 0.8 วินาที พร้อมระบบปิดการขายออโต้และติดหน้า 1 Google วันนี้
         </p>
-        <a href="/#templates" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-lg transition-all shadow-lg shadow-teal-500/25">
+        <a href="/#portfolio" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-lg transition-all shadow-lg shadow-teal-500/25">
           🚀 สำรวจเทมเพลตและทดสอบความเร็วระดับโลก →
         </a>
       </div>

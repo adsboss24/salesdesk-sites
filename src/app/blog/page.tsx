@@ -211,7 +211,7 @@ export default async function BlogListingPage({ searchParams }: Props) {
         </nav>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {posts.map((post) => (
+          {posts.map((post, idx) => (
             <article
               key={post.id}
               className="group relative bg-slate-900/60 border border-slate-800 hover:border-teal-500/40 rounded-3xl overflow-hidden transition-all duration-300 flex flex-col justify-between shadow-xl"
@@ -221,6 +221,7 @@ export default async function BlogListingPage({ searchParams }: Props) {
                   src={post.featuredImage}
                   alt={post.imageAlt || post.title}
                   fill
+                  priority={idx === 0}
                   unoptimized={post.featuredImage.includes('/api/seo/cover')}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover group-hover:scale-105 transition duration-500"

@@ -1,8 +1,30 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, MessageCircle, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, MessageCircle, ArrowRight, Sparkles } from 'lucide-react';
 import PremiumFooter from '@/components/Footer';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function PaymentSuccessPage() {
+  const hasTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasTrackedRef.current) return;
+    hasTrackedRef.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id') || undefined;
+
+    pushToDataLayer({
+      event: 'purchase',
+      currency: 'THB',
+      ...(sessionId ? { transaction_id: sessionId } : {}),
+      page_location: window.location.href,
+    });
+  }, []);
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between">
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-8 my-auto">
@@ -48,15 +70,14 @@ export default function PaymentSuccessPage() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-          <a
-            href="https://line.me/R/ti/p/@fhu6688s?text=สวัสดีครับ_ผมชำระเงินผ่านระบบเรียบร้อยแล้วครับ"
-            target="_blank"
-            rel="noreferrer"
+          <TrackableLineButton
+            href={buildSalesDeskLineUrl('สวัสดีครับ ผมชำระเงินผ่านระบบเรียบร้อยแล้วครับ')}
+            buttonName="payment_success_line"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-sm shadow-xl shadow-teal-500/25 transition transform active:scale-95"
           >
             <MessageCircle className="w-5 h-5" />
             <span>ส่งข้อมูลเริ่มงานใน LINE (@fhu6688s)</span>
-          </a>
+          </TrackableLineButton>
 
           <Link
             href="/"

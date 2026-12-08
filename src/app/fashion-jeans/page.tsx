@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   Sparkles, 
   ShoppingBag, 
@@ -17,16 +18,75 @@ import {
   Clock,
   ArrowRight
 } from 'lucide-react';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function FashionJeansPage() {
   const [selectedSize, setSelectedSize] = useState('M');
   const [selectedColor, setSelectedColor] = useState('Classic Deep Blue');
   const [quantity, setQuantity] = useState(1);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('เก็บเงินปลายทาง (COD)');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const trackTelClick = (buttonName: string) => {
+    pushToDataLayer({
+      event: 'generate_lead',
+      lead_type: 'phone_click',
+      button_name: buttonName,
+      page_source: 'Demo: fashion-jeans',
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setSubmitError('');
+
+    if (!fullName.trim() || !phone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์ผู้รับสินค้าค่ะ');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          modelInterest: `ไซส์ ${selectedSize} / สี ${selectedColor} (จำนวน ${quantity})`,
+          serviceType: paymentMethod,
+          location: address.trim(),
+          pageSource: 'Demo: fashion-jeans',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(data?.error || 'ส่งคำสั่งซื้อไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+        return;
+      }
+
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        page_source: 'Demo: fashion-jeans',
+        button_name: 'fashion_jeans_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError('เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -39,14 +99,14 @@ export default function FashionJeansPage() {
             <span className="bg-white/20 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">Showcase Demo</span>
             <span className="font-medium text-xs">ตัวอย่างเว็บไซต์สั่งซื้อสินค้าหน้าเดียว (One-Page Shop) สไตล์แฟชั่น & ยีนส์พรีเมียม</span>
           </div>
-          <a 
-            href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์สั่งซื้อสินค้าหน้าเดียวแบบDADAJeansครับ" 
-            target="_blank" 
-            rel="noreferrer"
+          <TrackableLineButton 
+            href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์สั่งซื้อสินค้าหน้าเดียวแบบDADAJeansครับ')}
+            buttonName="fashion_jeans_demo_banner_line"
+            customParams={{ page_source: 'Demo: fashion-jeans' }}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-bold shadow-sm hover:bg-slate-100 transition whitespace-nowrap"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-500" /> สนใจสร้างเว็บแบบนี้ ทัก LINE (@fhu6688s)
-          </a>
+          </TrackableLineButton>
         </div>
       </div>
 
@@ -83,9 +143,12 @@ export default function FashionJeansPage() {
         
         {/* Full-Bleed Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/fashion-hero.jpg"
             alt="DADA Lady Jeans"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-[78%_center] lg:object-right brightness-105 contrast-[1.02] transition-all duration-700"
           />
           {/* Desktop Left Scrim */}
@@ -564,6 +627,8 @@ export default function FashionJeansPage() {
                   <input 
                     type="text" 
                     required 
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     placeholder="เช่น คุณกมลวรรณ บุญมี"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                   />
@@ -574,6 +639,8 @@ export default function FashionJeansPage() {
                   <input 
                     type="tel" 
                     required 
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     placeholder="เช่น 081-xxx-xxxx"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                   />
@@ -584,6 +651,8 @@ export default function FashionJeansPage() {
                   <textarea 
                     rows={3}
                     required 
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
                     placeholder="บ้านเลขที่, หมู่บ้าน/อาคาร, ถนน, ตำบล, อำเภอ, จังหวัด, รหัสไปรษณีย์"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                   />
@@ -593,22 +662,29 @@ export default function FashionJeansPage() {
                 <div className="pt-2">
                   <label className="block text-slate-300 font-semibold mb-1.5">วิธีชำระเงิน *</label>
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="flex items-center gap-2 p-3 rounded-xl border border-amber-400 bg-amber-500/10 cursor-pointer text-xs">
-                      <input type="radio" name="payment" defaultChecked className="text-amber-500 focus:ring-0" />
+                    <label className={`flex items-center gap-2 p-3 rounded-xl border cursor-pointer text-xs ${paymentMethod === 'เก็บเงินปลายทาง (COD)' ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950'}`}>
+                      <input type="radio" name="payment" checked={paymentMethod === 'เก็บเงินปลายทาง (COD)'} onChange={() => setPaymentMethod('เก็บเงินปลายทาง (COD)')} className="text-amber-500 focus:ring-0" />
                       <span className="font-bold text-white">เก็บเงินปลายทาง (COD)</span>
                     </label>
-                    <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-800 bg-slate-950 cursor-pointer text-xs">
-                      <input type="radio" name="payment" className="text-amber-500 focus:ring-0" />
+                    <label className={`flex items-center gap-2 p-3 rounded-xl border cursor-pointer text-xs ${paymentMethod === 'โอนผ่านบัญชีธนาคาร' ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950'}`}>
+                      <input type="radio" name="payment" checked={paymentMethod === 'โอนผ่านบัญชีธนาคาร'} onChange={() => setPaymentMethod('โอนผ่านบัญชีธนาคาร')} className="text-amber-500 focus:ring-0" />
                       <span className="text-slate-300">โอนผ่านบัญชีธนาคาร</span>
                     </label>
                   </div>
                 </div>
 
+                {submitError && (
+                  <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs font-semibold text-rose-200">
+                    {submitError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-400/25 transition transform active:scale-95 mt-4"
+                  disabled={isSubmitting}
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-400/25 transition transform active:scale-95 mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  ยืนยันการสั่งซื้อ (รอจ่ายเงินตอนรับของ)
+                  {isSubmitting ? 'กำลังส่งคำสั่งซื้อ...' : 'ยืนยันการสั่งซื้อ (รอจ่ายเงินตอนรับของ)'}
                 </button>
               </form>
             )}
@@ -621,7 +697,7 @@ export default function FashionJeansPage() {
         <div className="max-w-4xl mx-auto px-4 space-y-4">
           <p>© 2026 DADA Lady Jeans. All rights reserved.</p>
           <p className="text-[11px] text-slate-400">
-            🚀 ออกแบบและพัฒนาโดย <a href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์สั่งซื้อสินค้าหน้าเดียวครับ" target="_blank" rel="noreferrer" className="text-amber-400 font-semibold underline hover:text-amber-300">SalesDesk AI</a> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
+            🚀 ออกแบบและพัฒนาโดย <TrackableLineButton href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์สั่งซื้อสินค้าหน้าเดียวครับ')} buttonName="fashion_jeans_footer_line" customParams={{ page_source: 'Demo: fashion-jeans' }} className="text-amber-400 font-semibold underline hover:text-amber-300">SalesDesk AI</TrackableLineButton> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
           </p>
         </div>
       </footer>
@@ -630,6 +706,7 @@ export default function FashionJeansPage() {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-4 py-2.5 flex items-center gap-3">
         <a 
           href="tel:0817726444" 
+          onClick={() => trackTelClick('fashion_jeans_mobile_bar_tel')}
           className="w-1/3 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5"
         >
           <PhoneCall className="w-3.5 h-3.5 text-amber-400" /> โทรสอบถาม

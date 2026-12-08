@@ -33,6 +33,9 @@ import {
 } from 'lucide-react';
 import PremiumFooter from '@/components/Footer';
 import ClientArticlesSection from '@/components/ClientArticlesSection';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function AmbulanceServiceSalepage() {
   // Lead Form & Estimator State
@@ -46,6 +49,8 @@ export default function AmbulanceServiceSalepage() {
   const [contactPhone, setContactPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeTab, setActiveTab] = useState<'als' | 'bls' | 'air' | 'standby'>('als');
 
@@ -53,13 +58,61 @@ export default function AmbulanceServiceSalepage() {
     setOpenFaq(openFaq === idx ? null : idx);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const trackTelClick = (buttonName: string) => {
+    pushToDataLayer({
+      event: 'generate_lead',
+      lead_type: 'phone_click',
+      button_name: buttonName,
+      page_source: 'Client: ambulance-24hr',
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactName || !contactPhone) {
-      alert('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับประสานงานด่วนครับ');
+    setSubmitError('');
+
+    if (!contactName.trim() || !contactPhone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับประสานงานด่วนครับ');
       return;
     }
-    setIsSubmitted(true);
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: contactName.trim(),
+          phone: contactPhone.trim(),
+          serviceType,
+          modelInterest: patientCondition,
+          location: [origin.trim(), destination.trim()].filter(Boolean).join(' -> '),
+          preferredDate: [serviceDate, serviceTime].filter(Boolean).join(' '),
+          notes: notes.trim(),
+          pageSource: 'Client: ambulance-24hr',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(data?.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง หรือโทรสายด่วน');
+        return;
+      }
+
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        page_source: 'Client: ambulance-24hr',
+        button_name: 'ambulance_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError('เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง หรือโทรสายด่วน');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const lineOaUrl = "https://line.me/ti/p/1-l4a8J2G6";
@@ -83,11 +136,11 @@ export default function AmbulanceServiceSalepage() {
             </span>
           </div>
           <div className="hidden md:flex items-center gap-4 text-xs font-medium shrink-0">
-            <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} className="flex items-center gap-1.5 text-amber-300 hover:text-amber-200 transition font-bold">
+            <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} onClick={() => trackTelClick('ambulance_topbar_tel')} className="flex items-center gap-1.5 text-amber-300 hover:text-amber-200 transition font-bold">
               <PhoneCall className="w-3.5 h-3.5" /> สายด่วน: {emergencyPhone}
             </a>
             <span className="text-slate-600">|</span>
-            <a href={`tel:${landlinePhone.replace(/-/g, '')}`} className="flex items-center gap-1 text-slate-400 hover:text-white transition">
+            <a href={`tel:${landlinePhone.replace(/-/g, '')}`} onClick={() => trackTelClick('ambulance_topbar_landline')} className="flex items-center gap-1 text-slate-400 hover:text-white transition">
               {landlinePhone}
             </a>
           </div>
@@ -143,16 +196,17 @@ export default function AmbulanceServiceSalepage() {
             >
               Facebook
             </a>
-            <a 
+            <TrackableLineButton 
               href={lineOaUrl}
-              target="_blank" 
-              rel="noreferrer"
+              buttonName="ambulance_header_line"
+              customParams={{ page_source: 'Client: ambulance-24hr' }}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs sm:text-sm shadow-md shadow-emerald-950 transition"
             >
               <MessageCircle className="w-4 h-4" /> แอดไลน์ปรึกษา
-            </a>
+            </TrackableLineButton>
             <a 
               href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+              onClick={() => trackTelClick('ambulance_header_tel')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-950 transition animate-pulse"
             >
               <PhoneCall className="w-4 h-4" /> โทรด่วน 24 ชม.
@@ -222,20 +276,21 @@ export default function AmbulanceServiceSalepage() {
               <div className="hidden lg:flex flex-row items-center justify-start gap-4 pt-2">
                 <a
                   href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+                  onClick={() => trackTelClick('ambulance_hero_desktop_tel')}
                   className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-bold text-base shadow-xl shadow-red-950/60 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5"
                 >
                   <PhoneCall className="w-5 h-5 animate-bounce" />
                   <span>เรียกรถพยาบาลด่วน ({emergencyPhone})</span>
                 </a>
-                <a
+                <TrackableLineButton
                   href={lineOaUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                  buttonName="ambulance_hero_desktop_line"
+                  customParams={{ page_source: 'Client: ambulance-24hr' }}
                   className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-base shadow-lg shadow-emerald-950/50 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5"
                 >
                   <MessageCircle className="w-5 h-5" />
                   <span>ประเมินราคา & จองคิวผ่าน LINE</span>
-                </a>
+                </TrackableLineButton>
               </div>
 
               {/* Micro Trust (3 Checkmarks) - Desktop only on top */}
@@ -268,20 +323,21 @@ export default function AmbulanceServiceSalepage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <a
                   href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+                  onClick={() => trackTelClick('ambulance_hero_mobile_tel')}
                   className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-red-950 flex items-center justify-center gap-2 active:scale-98 transition"
                 >
                   <PhoneCall className="w-4 h-4" />
                   <span>เรียกรถพยาบาลด่วน ({emergencyPhone})</span>
                 </a>
-                <a
+                <TrackableLineButton
                   href={lineOaUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                  buttonName="ambulance_hero_mobile_line"
+                  customParams={{ page_source: 'Client: ambulance-24hr' }}
                   className="w-full py-2.5 px-4 rounded-xl bg-slate-900/90 border border-slate-700/80 text-white font-semibold text-xs shadow-md flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-400" />
                   <span>แอดไลน์ประเมินราคา & จองคิว</span>
-                </a>
+                </TrackableLineButton>
               </div>
             </div>
 
@@ -358,18 +414,19 @@ export default function AmbulanceServiceSalepage() {
           <div className="flex items-center gap-3 shrink-0">
             <a
               href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+              onClick={() => trackTelClick('ambulance_emergency_banner_tel')}
               className="px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 text-amber-300 font-extrabold text-sm shadow-md transition flex items-center gap-2"
             >
               <PhoneCall className="w-4 h-4" /> โทร {emergencyPhone}
             </a>
-            <a
+            <TrackableLineButton
               href={lineOaUrl}
-              target="_blank"
-              rel="noreferrer"
+              buttonName="ambulance_emergency_banner_line"
+              customParams={{ page_source: 'Client: ambulance-24hr' }}
               className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-bold text-sm shadow-md transition flex items-center gap-2"
             >
               <MessageCircle className="w-4 h-4 text-emerald-600" /> แอดไลน์ด่วน
-            </a>
+            </TrackableLineButton>
           </div>
         </div>
       </section>
@@ -647,6 +704,7 @@ export default function AmbulanceServiceSalepage() {
                   src="/images/ambulance/ambulance-interior.jpg"
                   alt="Mobile ICU Ambulance Interior and Medical Equipment"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3 bg-red-600/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
@@ -682,7 +740,7 @@ export default function AmbulanceServiceSalepage() {
                   </div>
                 </div>
                 <div className="pt-2">
-                  <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} className="inline-flex items-center gap-2 text-sm font-bold text-amber-300 hover:text-amber-200">
+                  <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} onClick={() => trackTelClick('ambulance_als_tab_tel')} className="inline-flex items-center gap-2 text-sm font-bold text-amber-300 hover:text-amber-200">
                     <PhoneCall className="w-4 h-4" /> สอบถามรายละเอียดรถ ALS โทร {emergencyPhone} <ChevronRight className="w-4 h-4" />
                   </a>
                 </div>
@@ -697,6 +755,7 @@ export default function AmbulanceServiceSalepage() {
                   src="/images/ambulance/ambulance-team.jpg"
                   alt="Standard BLS Ambulance Fleet and Professional Medical Staff"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
@@ -732,9 +791,9 @@ export default function AmbulanceServiceSalepage() {
                   </div>
                 </div>
                 <div className="pt-2">
-                  <a href={lineOaUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-emerald-400 hover:text-emerald-300">
+                  <TrackableLineButton href={lineOaUrl} buttonName="ambulance_bls_tab_line" customParams={{ page_source: 'Client: ambulance-24hr' }} className="inline-flex items-center gap-2 text-sm font-bold text-emerald-400 hover:text-emerald-300">
                     <MessageCircle className="w-4 h-4" /> จองรถรับ-ส่งนัดตรวจผ่าน LINE <ChevronRight className="w-4 h-4" />
-                  </a>
+                  </TrackableLineButton>
                 </div>
               </div>
             </div>
@@ -747,6 +806,7 @@ export default function AmbulanceServiceSalepage() {
                   src="/images/ambulance/air-ambulance.jpg"
                   alt="Air Ambulance Medical Evacuation Jet Aircraft and Flight Doctor"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3 bg-blue-600/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
@@ -782,7 +842,7 @@ export default function AmbulanceServiceSalepage() {
                   </div>
                 </div>
                 <div className="pt-2">
-                  <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} className="inline-flex items-center gap-2 text-sm font-bold text-blue-300 hover:text-blue-200">
+                  <a href={`tel:${emergencyPhone.replace(/-/g, '')}`} onClick={() => trackTelClick('ambulance_air_tab_tel')} className="inline-flex items-center gap-2 text-sm font-bold text-blue-300 hover:text-blue-200">
                     <PhoneCall className="w-4 h-4" /> ปรึกษาเคสส่งตัวทางอากาศ โทร {emergencyPhone} <ChevronRight className="w-4 h-4" />
                   </a>
                 </div>
@@ -797,6 +857,7 @@ export default function AmbulanceServiceSalepage() {
                   src="/images/ambulance/hero-original.jpg"
                   alt="Ambulance Standby for Events, Sports Competitions and Filming"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover"
                 />
                 <div className="absolute top-3 left-3 bg-purple-600/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
@@ -832,9 +893,9 @@ export default function AmbulanceServiceSalepage() {
                   </div>
                 </div>
                 <div className="pt-2">
-                  <a href={lineOaUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-purple-300 hover:text-purple-200">
+                  <TrackableLineButton href={lineOaUrl} buttonName="ambulance_standby_tab_line" customParams={{ page_source: 'Client: ambulance-24hr' }} className="inline-flex items-center gap-2 text-sm font-bold text-purple-300 hover:text-purple-200">
                     <MessageCircle className="w-4 h-4" /> ขอใบเสนอราคา Standby งานอีเวนต์ <ChevronRight className="w-4 h-4" />
-                  </a>
+                  </TrackableLineButton>
                 </div>
               </div>
             </div>
@@ -974,14 +1035,14 @@ export default function AmbulanceServiceSalepage() {
             </div>
 
             <div className="pt-6">
-              <a
+              <TrackableLineButton
                 href={lineOaUrl}
-                target="_blank"
-                rel="noreferrer"
+                buttonName="ambulance_pricing_tier1_line"
+                customParams={{ page_source: 'Client: ambulance-24hr' }}
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition"
               >
                 <MessageCircle className="w-4 h-4 text-emerald-400" /> เช็คราคารายจุดทาง LINE
-              </a>
+              </TrackableLineButton>
             </div>
           </div>
 
@@ -1020,16 +1081,17 @@ export default function AmbulanceServiceSalepage() {
             </div>
 
             <div className="pt-6 space-y-2">
-              <a
+              <TrackableLineButton
                 href={lineOaUrl}
-                target="_blank"
-                rel="noreferrer"
+                buttonName="ambulance_pricing_tier2_line"
+                customParams={{ page_source: 'Client: ambulance-24hr' }}
                 className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition"
               >
                 <MessageCircle className="w-4 h-4" /> ปรึกษาแพ็กเกจฟอกไตรายเดือน
-              </a>
+              </TrackableLineButton>
               <a
                 href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+                onClick={() => trackTelClick('ambulance_pricing_tier2_tel')}
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition"
               >
                 <PhoneCall className="w-3.5 h-3.5" /> โทรสอบถาม {emergencyPhone}
@@ -1068,14 +1130,14 @@ export default function AmbulanceServiceSalepage() {
             </div>
 
             <div className="pt-6">
-              <a
+              <TrackableLineButton
                 href={lineOaUrl}
-                target="_blank"
-                rel="noreferrer"
+                buttonName="ambulance_pricing_tier3_line"
+                customParams={{ page_source: 'Client: ambulance-24hr' }}
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition"
               >
                 <Navigation className="w-4 h-4 text-cyan-400" /> ส่งพิกัดประเมินราคาต่างจังหวัด
-              </a>
+              </TrackableLineButton>
             </div>
           </div>
 
@@ -1113,18 +1175,19 @@ export default function AmbulanceServiceSalepage() {
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <a
                     href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+                    onClick={() => trackTelClick('ambulance_form_success_tel')}
                     className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"
                   >
                     <PhoneCall className="w-4 h-4" /> โทรยืนยันเคสด่วนทันที
                   </a>
-                  <a
+                  <TrackableLineButton
                     href={`${lineOaUrl}?text=${encodeURIComponent(`สวัสดีครับ สนใจประเมินราคารถพยาบาล คุณ ${contactName} เบอร์ ${contactPhone} จาก ${origin} ไป ${destination}`)}`}
-                    target="_blank"
-                    rel="noreferrer"
+                    buttonName="ambulance_form_success_line"
+                    customParams={{ page_source: 'Client: ambulance-24hr' }}
                     className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-4 h-4" /> แชทส่งแผนที่ผ่าน LINE OA
-                  </a>
+                  </TrackableLineButton>
                 </div>
               </div>
             ) : (
@@ -1306,12 +1369,18 @@ export default function AmbulanceServiceSalepage() {
 
                 {/* Submit Buttons */}
                 <div className="space-y-3 pt-2">
+                  {submitError && (
+                    <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-200">
+                      {submitError}
+                    </div>
+                  )}
                   <button
                     type="submit"
-                    className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 hover:from-red-500 hover:to-emerald-400 text-slate-950 font-black text-base shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
+                    className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 hover:from-red-500 hover:to-emerald-400 text-slate-950 font-black text-base shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <Send className="w-5 h-5" />
-                    ส่งข้อมูลประเมินราคา & ติดต่อกลับด่วน
+                    {isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งข้อมูลประเมินราคา & ติดต่อกลับด่วน'}
                   </button>
                   <p className="text-center text-[11px] text-slate-400">
                     🔒 ข้อมูลการเดินทางของท่านจะถูกเก็บรักษาเป็นความลับทางการแพทย์เพื่อความปลอดภัยสูงสุด
@@ -1481,7 +1550,7 @@ export default function AmbulanceServiceSalepage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span>LINE Official: <a href={lineOaUrl} target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">@24hr-ambulance (คลิกแอดไลน์)</a></span>
+                  <span>LINE Official: <TrackableLineButton href={lineOaUrl} buttonName="ambulance_contact_line" customParams={{ page_source: 'Client: ambulance-24hr' }} className="text-emerald-400 hover:underline">@24hr-ambulance (คลิกแอดไลน์)</TrackableLineButton></span>
                 </div>
                 <div className="flex items-center gap-3">
                   <ExternalLink className="w-5 h-5 text-blue-400 shrink-0" />
@@ -1501,18 +1570,19 @@ export default function AmbulanceServiceSalepage() {
               <div className="space-y-2.5 pt-2">
                 <a
                   href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+                  onClick={() => trackTelClick('ambulance_contact_card_tel')}
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-extrabold text-base shadow-lg shadow-red-950 transition hover:opacity-95"
                 >
                   <PhoneCall className="w-5 h-5" /> โทร {emergencyPhone}
                 </a>
-                <a
+                <TrackableLineButton
                   href={lineOaUrl}
-                  target="_blank"
-                  rel="noreferrer"
+                  buttonName="ambulance_contact_card_line"
+                  customParams={{ page_source: 'Client: ambulance-24hr' }}
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition"
                 >
                   <MessageCircle className="w-5 h-5" /> แอดไลน์ปรึกษาประเมินราคา
-                </a>
+                </TrackableLineButton>
               </div>
             </div>
 
@@ -1535,7 +1605,7 @@ export default function AmbulanceServiceSalepage() {
             <span className="text-xs text-slate-500">All Rights Reserved © 2026</span>
           </div>
           <p className="text-xs text-slate-400">
-            🚀 ออกแบบและพัฒนาตามมาตรฐาน <a href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ" target="_blank" rel="noreferrer" className="text-amber-400 font-semibold underline hover:text-amber-300">SalesDesk AI</a> (ผู้เชี่ยวชาญด้านเว็บไซต์เซลเพจ & AI การตลาด)
+            🚀 ออกแบบและพัฒนาตามมาตรฐาน <TrackableLineButton href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')} buttonName="ambulance_salesdesk_footer_line" className="text-amber-400 font-semibold underline hover:text-amber-300">SalesDesk AI</TrackableLineButton> (ผู้เชี่ยวชาญด้านเว็บไซต์เซลเพจ & AI การตลาด)
           </p>
         </div>
       </footer>
@@ -1545,20 +1615,21 @@ export default function AmbulanceServiceSalepage() {
         <div className="grid grid-cols-2 gap-2 max-w-md mx-auto">
           <a
             href={`tel:${emergencyPhone.replace(/-/g, '')}`}
+            onClick={() => trackTelClick('ambulance_mobile_bar_tel')}
             className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-red-950 active:scale-95 transition"
           >
             <PhoneCall className="w-4 h-4 animate-bounce" />
             โทรฉุกเฉิน 24 ชม.
           </a>
-          <a
+          <TrackableLineButton
             href={lineOaUrl}
-            target="_blank"
-            rel="noreferrer"
+            buttonName="ambulance_mobile_bar_line"
+            customParams={{ page_source: 'Client: ambulance-24hr' }}
             className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950 active:scale-95 transition"
           >
             <MessageCircle className="w-4 h-4" />
             แอดไลน์ประเมินราคา
-          </a>
+          </TrackableLineButton>
         </div>
       </div>
 

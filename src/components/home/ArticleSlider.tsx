@@ -36,6 +36,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
+    if (initialPosts.length > 0) return;
     let active = true;
     fetch('https://seo.salesdesk-ai.com/api/seo/posts?client=salesdesk', { cache: 'no-store' })
       .then((res) => res.json())
@@ -51,7 +52,7 @@ export default function ArticleSlider({ posts: initialPosts }: ArticleSliderProp
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialPosts.length]);
 
   const checkScrollState = useCallback(() => {
     if (!sliderRef.current) return;

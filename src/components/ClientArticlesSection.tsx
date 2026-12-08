@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { BookOpen, Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 
@@ -99,10 +100,13 @@ export default function ClientArticlesSection({
               >
                 <div>
                   <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
-                    <img
+                    <Image
                       src={coverSrc}
                       alt={post.imageAlt || post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      unoptimized={coverSrc.includes('/api/seo/cover')}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 left-3">
                       <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-950/85 text-teal-300 border border-teal-500/30">

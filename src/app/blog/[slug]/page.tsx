@@ -6,6 +6,8 @@ import { Calendar, Clock, User, ArrowLeft, Sparkles } from 'lucide-react';
 import RelatedPosts from '@/components/blog/RelatedPosts';
 import SocialShare from '@/components/blog/SocialShare';
 import PremiumFooter from '@/components/Footer';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import { fetchLivePostBySlug, getAllPosts } from '@/lib/posts';
 import { ensureInternalLinks } from '@/lib/internal-links';
 import { sanitizeArticleHtml, buildTableOfContents } from '@/lib/article-html';
@@ -326,14 +328,14 @@ export default async function BlogPostPage({ params }: Props) {
             >
               เลือกแพ็กเกจรับทำเซลเพจ เริ่มต้น ฿2,990 →
             </Link>
-            <a
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการรับทำเซลเพจปิดการขายครับ"
-              target="_blank"
-              rel="noreferrer"
+            <TrackableLineButton
+              href={buildSalesDeskLineUrl('สนใจบริการรับทำเซลเพจปิดการขายครับ')}
+              buttonName="blog_article_cta_line"
+              customParams={{ article_slug: post.slug }}
               className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold text-sm border border-slate-700 transition"
             >
               ขอตัวอย่างฟรีใน LINE (@fhu6688s)
-            </a>
+            </TrackableLineButton>
           </div>
         </div>
       </main>

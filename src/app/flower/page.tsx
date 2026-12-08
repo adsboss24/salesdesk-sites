@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   Sparkles, 
   PhoneCall, 
@@ -24,9 +25,14 @@ import {
   ArrowRight
 } from 'lucide-react';
 import PremiumFooter from '@/components/Footer';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function FlowerSalepage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'birthday' | 'luxury' | 'congrats' | 'box'>('all');
   const [formData, setFormData] = useState({
     name: '',
@@ -37,13 +43,60 @@ export default function FlowerSalepage() {
     cardMessage: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const trackTelClick = (buttonName: string) => {
+    pushToDataLayer({
+      event: 'generate_lead',
+      lead_type: 'phone_click',
+      button_name: buttonName,
+      page_source: 'Demo: flower',
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone) {
-      alert('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับประสานงานจัดส่งครับ');
+    setSubmitError('');
+
+    if (!formData.name.trim() || !formData.phone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับประสานงานจัดส่งครับ');
       return;
     }
-    setIsSubmitted(true);
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: formData.name.trim(),
+          phone: formData.phone.trim(),
+          serviceType: formData.occasion,
+          modelInterest: formData.budget,
+          preferredDate: formData.deliveryDate.trim(),
+          notes: formData.cardMessage.trim(),
+          pageSource: 'Demo: flower',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(data?.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+        return;
+      }
+
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        page_source: 'Demo: flower',
+        button_name: 'flower_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError('เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const galleryItems = [
@@ -120,7 +173,7 @@ export default function FlowerSalepage() {
             <span>ส่งมอบดอกไม้นำเข้าเกรด A+ สดใหม่ทุกวัน ทั่วกรุงเทพฯ และปริมณฑล • ตรวจภาพจริงก่อนส่ง 100%</span>
           </div>
           <div className="flex items-center gap-4 text-rose-200 font-medium text-xs">
-            <a href="tel:0817726444" className="hover:text-white flex items-center gap-1.5 transition">
+            <a href="tel:0817726444" onClick={() => trackTelClick('flower_topbar_tel')} className="hover:text-white flex items-center gap-1.5 transition">
               <PhoneCall className="w-3.5 h-3.5" /> 081-772-6444
             </a>
             <span>•</span>
@@ -167,14 +220,14 @@ export default function FlowerSalepage() {
 
           {/* Action CTAs */}
           <div className="flex items-center gap-2 shrink-0">
-            <a 
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสั่งดอกไม้ด่วนจาก Flower.com ครับ"
-              target="_blank" 
-              rel="noreferrer"
+            <TrackableLineButton 
+              href={buildSalesDeskLineUrl('สนใจสั่งดอกไม้ด่วนจาก Flower.com ครับ')}
+              buttonName="flower_header_line"
+              customParams={{ page_source: 'Demo: flower' }}
               className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-sm transition whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4" /> แอดไลน์ปรึกษาด่วน
-            </a>
+            </TrackableLineButton>
             <a 
               href="#order-form" 
               className="inline-flex items-center gap-1 sm:gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition whitespace-nowrap active:scale-95"
@@ -190,9 +243,12 @@ export default function FlowerSalepage() {
         
         {/* Full-Bleed 16:9 Cinematic Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/flower-hero.jpg"
             alt="Flower.com บูทีกดอกไม้พรีเมียมและบริการจัดส่งด่วน"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-[78%_center] lg:object-right brightness-105 contrast-[1.02] transition-all duration-700"
           />
           
@@ -245,14 +301,14 @@ export default function FlowerSalepage() {
                 >
                   <Gift className="w-4 h-4" /> สั่งจัดดอกไม้ด่วนตอนนี้
                 </a>
-                <a
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสอบถามคอลเลกชันดอกไม้ Flower.com ครับ"
-                  target="_blank"
-                  rel="noreferrer"
+                <TrackableLineButton
+                  href={buildSalesDeskLineUrl('สนใจสอบถามคอลเลกชันดอกไม้ Flower.com ครับ')}
+                  buttonName="flower_hero_desktop_line"
+                  customParams={{ page_source: 'Demo: flower' }}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white font-medium text-sm border border-white/20 backdrop-blur-md transition active:scale-95"
                 >
                   <MessageCircle className="w-4 h-4 text-emerald-400" /> แอดไลน์ส่งภาพประเมินราคา
-                </a>
+                </TrackableLineButton>
               </div>
 
               {/* Micro Trust Indicators (Desktop) */}
@@ -292,6 +348,7 @@ export default function FlowerSalepage() {
                 </a>
                 <a
                   href="tel:0817726444"
+                  onClick={() => trackTelClick('flower_hero_mobile_tel')}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900/90 text-white font-medium text-sm border border-white/20 backdrop-blur-md active:scale-95"
                 >
                   <PhoneCall className="w-4 h-4 text-rose-400" /> โทรสั่งด่วน 081-772-6444
@@ -493,9 +550,14 @@ export default function FlowerSalepage() {
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-amber-400" /> ค้นหาดอกไม้สายพันธุ์หายากทั่วโลก</li>
                 <li className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-amber-400" /> จัดส่งด้วยรถปรับอุณหภูมิเฉพาะทาง</li>
               </ul>
-              <a href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการออกแบบดอกไม้ Bespoke เฉพาะบุคคลครับ" target="_blank" rel="noreferrer" className="text-xs font-bold text-rose-300 group-hover:text-rose-200 flex items-center gap-1">
+              <TrackableLineButton
+                href={buildSalesDeskLineUrl('สนใจบริการออกแบบดอกไม้ Bespoke เฉพาะบุคคลครับ')}
+                buttonName="flower_bespoke_line"
+                customParams={{ page_source: 'Demo: flower' }}
+                className="text-xs font-bold text-rose-300 group-hover:text-rose-200 flex items-center gap-1"
+              >
                 ปรึกษา Master Florist ฟรี <ChevronRight className="w-3.5 h-3.5" />
-              </a>
+              </TrackableLineButton>
             </div>
 
           </div>
@@ -669,10 +731,12 @@ export default function FlowerSalepage() {
             {filteredGallery.map((item) => (
               <div key={item.id} className="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
                 <div className="relative h-64 sm:h-72 overflow-hidden bg-slate-100">
-                  <img
+                  <Image
                     src={item.img}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-amber-300 border border-amber-400/30 text-[11px] font-bold px-3 py-1 rounded-full">
                     {item.tag}
@@ -1026,14 +1090,14 @@ export default function FlowerSalepage() {
                   เจ้าหน้าที่ Flower.com กำลังเตรียมแบบและสรุปรายการดอกไม้ และจะติดต่อกลับที่เบอร์ <strong className="text-emerald-400">{formData.phone}</strong> โดยเร็วที่สุดครับ
                 </p>
                 <div className="pt-2">
-                  <a
-                    href="https://line.me/R/ti/p/@fhu6688s?text=ส่งข้อมูลสั่งจัดดอกไม้เรียบร้อยแล้วครับ"
-                    target="_blank"
-                    rel="noreferrer"
+                  <TrackableLineButton
+                    href={buildSalesDeskLineUrl('ส่งข้อมูลสั่งจัดดอกไม้เรียบร้อยแล้วครับ')}
+                    buttonName="flower_form_success_line"
+                    customParams={{ page_source: 'Demo: flower' }}
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
                   >
                     <MessageCircle className="w-4 h-4" /> แจ้งทาง LINE ด่วน
-                  </a>
+                  </TrackableLineButton>
                 </div>
               </div>
             ) : (
@@ -1128,12 +1192,18 @@ export default function FlowerSalepage() {
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 space-y-3">
+                  {submitError && (
+                    <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs sm:text-sm font-semibold text-rose-200">
+                      {submitError}
+                    </div>
+                  )}
                   <button
                     type="submit"
-                    className="w-full py-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-sm sm:text-base shadow-xl shadow-rose-600/30 transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-black text-sm sm:text-base shadow-xl shadow-rose-600/30 transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-4 h-4" /> ส่งข้อมูลสั่งจัด & รับข้อเสนอทันที
+                    <Send className="w-4 h-4" /> {isSubmitting ? 'กำลังส่งข้อมูล...' : 'ส่งข้อมูลสั่งจัด & รับข้อเสนอทันที'}
                   </button>
                 </div>
 
@@ -1157,18 +1227,19 @@ export default function FlowerSalepage() {
         <div className="grid grid-cols-2 gap-2 max-w-md mx-auto">
           <a
             href="tel:0817726444"
+            onClick={() => trackTelClick('flower_mobile_bar_tel')}
             className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-slate-700 transition active:scale-95"
           >
             <PhoneCall className="w-4 h-4 text-rose-400" /> โทรสั่งด่วน
           </a>
-          <a
-            href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสั่งดอกไม้ด่วนจาก Flower.com ครับ"
-            target="_blank"
-            rel="noreferrer"
+          <TrackableLineButton
+            href={buildSalesDeskLineUrl('สนใจสั่งดอกไม้ด่วนจาก Flower.com ครับ')}
+            buttonName="flower_mobile_bar_line"
+            customParams={{ page_source: 'Demo: flower' }}
             className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-600/30 transition active:scale-95"
           >
             <MessageCircle className="w-4 h-4" /> แอดไลน์สั่งดอกไม้
-          </a>
+          </TrackableLineButton>
         </div>
       </div>
 

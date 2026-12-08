@@ -14,6 +14,7 @@ import {
   Clock
 } from 'lucide-react';
 import { COMPANY } from '@/lib/company-info';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import TrackableLineButton from '@/components/TrackableLineButton';
 import LineQrModalButton from '@/components/home/LineQrModalButton';
 
@@ -88,7 +89,7 @@ export default function PremiumFooter() {
             <div className="pt-2">
               <div className="flex items-center gap-2.5">
                 <TrackableLineButton
-                  href="https://line.me/R/ti/p/@fhu6688s?text=สวัสดีครับทีมงานSalesDeskAI"
+                  href={buildSalesDeskLineUrl('สวัสดีครับทีมงานSalesDeskAI')}
                   buttonName="footer_social_line"
                   className="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-600 hover:text-white flex items-center justify-center transition active:scale-95"
                   title="LINE Official Account"
@@ -158,7 +159,7 @@ export default function PremiumFooter() {
 
             <div className="pt-1">
               <TrackableLineButton
-                href="https://line.me/R/ti/p/@fhu6688s?text=ต้องการขอตัวอย่างเว็บไซต์ฟรีครับ"
+                href={buildSalesDeskLineUrl('ต้องการขอตัวอย่างเว็บไซต์ฟรีครับ')}
                 buttonName="footer_cta_line"
                 className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-md shadow-teal-500/20 hover:opacity-95 transition active:scale-95"
               >
@@ -188,7 +189,7 @@ export default function PremiumFooter() {
             <Link href="/privacy#security" className="hover:text-slate-300 transition">นโยบายความปลอดภัยข้อมูล</Link>
             <span aria-hidden="true">•</span>
             <TrackableLineButton
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+              href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}
               buttonName="footer_bottom_line"
               className="text-teal-400 font-semibold hover:underline"
             >

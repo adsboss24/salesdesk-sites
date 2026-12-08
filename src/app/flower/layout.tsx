@@ -12,9 +12,16 @@ export const metadata: Metadata = {
     'ช่อกุหลาบนำเข้า',
     'Flower.com',
   ],
+  alternates: {
+    canonical: 'https://sites.salesdesk-ai.com/flower',
+  },
   openGraph: {
     title: 'Flower.com | ร้านดอกไม้พรีเมียม & บริการส่งด่วน Same-Day 2 ชม.',
     description: 'รังสรรค์ทุกความรู้สึกด้วยศิลปะแห่งดอกไม้นำเข้าเกรด A+ จัดส่งด่วนตรงเวลา การันตีความสดใหม่ 100%',
+    url: 'https://sites.salesdesk-ai.com/flower',
+    siteName: 'Flower.com',
+    locale: 'th_TH',
+    type: 'website',
     images: ['/images/flower-hero.jpg'],
   },
 };

@@ -35,6 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'profile',
       siteName: 'SalesDesk Sites',
       locale: 'th_TH',
+      images: [
+        {
+          url: '/images/salesdesk-logo-square.png',
+          width: 512,
+          height: 512,
+          alt: author.name,
+        },
+      ],
     },
   };
 }

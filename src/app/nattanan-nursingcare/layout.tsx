@@ -13,10 +13,14 @@ export const metadata: Metadata = {
     'กายภาพบำบัดผู้สูงอายุ',
     'เนอสซิ่งโฮม',
   ],
+  alternates: {
+    canonical: 'https://sites.salesdesk-ai.com/nattanan-nursingcare',
+  },
   openGraph: {
     title: 'บ้านพักผู้สูงอายุ ณัฐนันท์ เนอสซิ่งแคร์ | ดูแลด้วยหัวใจตลอด 24 ชั่วโมง',
     description:
       'ศูนย์ดูแลผู้สูงอายุและผู้ป่วยพักฟื้น ดูแลอย่างใกล้ชิดโดยทีมบริบาลวิชาชีพตลอด 24 ชม. พร้อมโปรแกรมกายภาพบำบัดและโภชนาการเฉพาะบุคคล โทร 090-958-9979, 080-879-0959',
+    url: 'https://sites.salesdesk-ai.com/nattanan-nursingcare',
     siteName: 'บ้านพักผู้สูงอายุ ณัฐนันท์ เนอสซิ่งแคร์',
     locale: 'th_TH',
     type: 'website',

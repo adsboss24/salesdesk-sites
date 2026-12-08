@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { QrCode, X, Copy, Check, MessageCircle } from 'lucide-react';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import TrackableLineButton from '@/components/TrackableLineButton';
 
 interface LineQrModalButtonProps {
@@ -121,7 +122,7 @@ export default function LineQrModalButton({
             </div>
 
             <TrackableLineButton
-              href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+              href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}
               buttonName="qr_modal_open_line"
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-black text-sm shadow-lg shadow-teal-500/20 transition active:scale-95"
             >

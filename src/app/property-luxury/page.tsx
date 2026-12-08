@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   Sparkles, 
   Home, 
@@ -20,13 +21,71 @@ import {
   ArrowRight,
   Star
 } from 'lucide-react';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function PropertyLuxuryPage() {
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [modelInterest, setModelInterest] = useState('Villa A');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const trackTelClick = (buttonName: string) => {
+    pushToDataLayer({
+      event: 'generate_lead',
+      lead_type: 'phone_click',
+      button_name: buttonName,
+      page_source: 'Demo: property-luxury',
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setSubmitError('');
+
+    if (!fullName.trim() || !phone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์ติดต่อครับ');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          preferredDate: preferredDate.trim(),
+          modelInterest,
+          pageSource: 'Demo: property-luxury',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(data?.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+        return;
+      }
+
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        page_source: 'Demo: property-luxury',
+        button_name: 'property_luxury_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError('เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -39,14 +98,14 @@ export default function PropertyLuxuryPage() {
             <span className="bg-white/20 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">Showcase Demo</span>
             <span className="font-medium text-xs">ตัวอย่างเว็บไซต์อสังหาริมทรัพย์ บ้านเดี่ยวหรู และพูลวิลล่าระดับ Ultra Luxury</span>
           </div>
-          <a 
-            href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์อสังหาริมทรัพย์พูลวิลล่าครับ" 
-            target="_blank" 
-            rel="noreferrer"
+          <TrackableLineButton 
+            href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์อสังหาริมทรัพย์พูลวิลล่าครับ')}
+            buttonName="property_demo_banner_line"
+            customParams={{ page_source: 'Demo: property-luxury' }}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-bold shadow-sm hover:bg-slate-100 transition whitespace-nowrap"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> สนใจสร้างเว็บแบบนี้ ทัก LINE (@fhu6688s)
-          </a>
+          </TrackableLineButton>
         </div>
       </div>
 
@@ -83,9 +142,12 @@ export default function PropertyLuxuryPage() {
         
         {/* Full-Bleed Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/property-hero.jpg"
             alt="The Grand Residence Pool Villa"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-[78%_center] lg:object-right brightness-105 contrast-[1.02] transition-all duration-700"
           />
           {/* Desktop Left Scrim */}
@@ -347,6 +409,8 @@ export default function PropertyLuxuryPage() {
                   <input 
                     type="text" 
                     required 
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     placeholder="เช่น คุณกฤษฎา วัฒนกุล"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
                   />
@@ -358,6 +422,8 @@ export default function PropertyLuxuryPage() {
                     <input 
                       type="tel" 
                       required 
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
                       placeholder="เช่น 081-xxx-xxxx"
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
                     />
@@ -368,6 +434,8 @@ export default function PropertyLuxuryPage() {
                     <input 
                       type="date" 
                       required 
+                      value={preferredDate}
+                      onChange={(e) => setPreferredDate(e.target.value)}
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400"
                     />
                   </div>
@@ -376,6 +444,8 @@ export default function PropertyLuxuryPage() {
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">แบบบ้านที่สนใจ</label>
                   <select 
+                    value={modelInterest}
+                    onChange={(e) => setModelInterest(e.target.value)}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400"
                   >
                     <option value="Villa A">Villa Grandeur (680 ตร.ม. • 45 ล้านบาท)</option>
@@ -384,11 +454,18 @@ export default function PropertyLuxuryPage() {
                   </select>
                 </div>
 
+                {submitError && (
+                  <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs font-semibold text-rose-200">
+                    {submitError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-emerald-500/25 transition transform active:scale-95 mt-4"
+                  disabled={isSubmitting}
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-700 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-emerald-500/25 transition transform active:scale-95 mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  ยืนยันการนัดหมาย Private Viewing VIP
+                  {isSubmitting ? 'กำลังส่งข้อมูล...' : 'ยืนยันการนัดหมาย Private Viewing VIP'}
                 </button>
               </form>
             )}
@@ -401,7 +478,7 @@ export default function PropertyLuxuryPage() {
         <div className="max-w-4xl mx-auto px-4 space-y-4">
           <p>© 2026 The Grand Residence. All rights reserved.</p>
           <p className="text-[11px] text-slate-400">
-            🚀 ออกแบบและพัฒนาโดย <a href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์อสังหาริมทรัพย์ครับ" target="_blank" rel="noreferrer" className="text-emerald-400 font-semibold underline hover:text-emerald-300">SalesDesk AI</a> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
+            🚀 ออกแบบและพัฒนาโดย <TrackableLineButton href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์อสังหาริมทรัพย์ครับ')} buttonName="property_footer_line" customParams={{ page_source: 'Demo: property-luxury' }} className="text-emerald-400 font-semibold underline hover:text-emerald-300">SalesDesk AI</TrackableLineButton> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
           </p>
         </div>
       </footer>
@@ -410,6 +487,7 @@ export default function PropertyLuxuryPage() {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-4 py-2.5 flex items-center gap-3">
         <a 
           href="tel:0817726444" 
+          onClick={() => trackTelClick('property_mobile_bar_tel')}
           className="w-1/3 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5"
         >
           <PhoneCall className="w-3.5 h-3.5 text-emerald-400" /> โทรนัดชม

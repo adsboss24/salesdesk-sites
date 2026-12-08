@@ -1,3 +1,5 @@
+import { buildSalesDeskLineUrl, SALESDESK_LINE_ID } from '@/lib/line-url';
+
 /**
  * Single source of truth for the contact / legal block.
  *
@@ -14,7 +16,7 @@ export const COMPANY = {
   phoneDisplay: '081-772-6444',
   phoneHref: 'tel:0817726444',
   email: 'contact@salesdesk-ai.com',
-  lineId: '@fhu6688s',
-  lineHref: 'https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ',
+  lineId: SALESDESK_LINE_ID,
+  lineHref: buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ'),
   hours: 'ทุกวัน 24 ชั่วโมง (AI & ทีมวิศวกรผู้เชี่ยวชาญ)',
 };

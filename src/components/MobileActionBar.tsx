@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MessageCircle, PhoneCall, Tag } from 'lucide-react';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 import TrackableLineButton from '@/components/TrackableLineButton';
 
 /**
@@ -30,7 +31,7 @@ export default function MobileActionBar() {
           <span>ดูแพ็กเกจ</span>
         </a>
         <TrackableLineButton
-          href="https://line.me/R/ti/p/@fhu6688s?text=สนใจบริการสร้างเว็บไซต์เซลเพจครับ"
+          href={buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ')}
           buttonName="mobile_action_bar_line"
           className="flex-[1.6] inline-flex flex-col items-center justify-center gap-0.5 min-h-12 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 text-xs font-black active:scale-95 transition"
         >

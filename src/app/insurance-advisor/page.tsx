@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { 
   Sparkles, 
   ShieldCheck, 
@@ -18,13 +19,72 @@ import {
   ArrowRight,
   Star
 } from 'lucide-react';
+import TrackableLineButton from '@/components/TrackableLineButton';
+import { pushToDataLayer } from '@/lib/gtm';
+import { buildSalesDeskLineUrl } from '@/lib/line-url';
 
 export default function InsuranceAdvisorPage() {
+  const [fullName, setFullName] = useState('');
+  const [gender, setGender] = useState('male');
+  const [age, setAge] = useState('');
+  const [phone, setPhone] = useState('');
+  const [planInterest, setPlanInterest] = useState('health');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const trackTelClick = (buttonName: string) => {
+    pushToDataLayer({
+      event: 'generate_lead',
+      lead_type: 'phone_click',
+      button_name: buttonName,
+      page_source: 'Demo: insurance-advisor',
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setSubmitError('');
+
+    if (!fullName.trim() || !phone.trim()) {
+      setSubmitError('กรุณากรอกชื่อและเบอร์โทรศัพท์ติดต่อค่ะ');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          modelInterest: planInterest,
+          notes: `เพศ: ${gender === 'male' ? 'ชาย' : 'หญิง'}, อายุ: ${age || '-'} ปี`,
+          pageSource: 'Demo: insurance-advisor',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError(data?.error || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+        return;
+      }
+
+      pushToDataLayer({
+        event: 'generate_lead',
+        lead_type: 'lead_form',
+        page_source: 'Demo: insurance-advisor',
+        button_name: 'insurance_advisor_lead_form',
+        page_location: typeof window !== 'undefined' ? window.location.href : '',
+      });
+      setIsSubmitted(true);
+    } catch {
+      setSubmitError('เชื่อมต่อไม่สำเร็จ กรุณาลองอีกครั้ง หรือทัก LINE');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -37,14 +97,14 @@ export default function InsuranceAdvisorPage() {
             <span className="bg-white/20 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">Showcase Demo</span>
             <span className="font-medium text-xs">ตัวอย่างเว็บไซต์ตัวแทนประกันชีวิต ที่ปรึกษาการเงิน และนักวางแผนมรดก</span>
           </div>
-          <a 
-            href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์ตัวแทนประกันชีวิตMDRTครับ" 
-            target="_blank" 
-            rel="noreferrer"
+          <TrackableLineButton 
+            href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์ตัวแทนประกันชีวิตMDRTครับ')}
+            buttonName="insurance_demo_banner_line"
+            customParams={{ page_source: 'Demo: insurance-advisor' }}
             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-bold shadow-sm hover:bg-slate-100 transition whitespace-nowrap"
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-600" /> สนใจสร้างเว็บแบบนี้ ทัก LINE (@fhu6688s)
-          </a>
+          </TrackableLineButton>
         </div>
       </div>
 
@@ -81,9 +141,12 @@ export default function InsuranceAdvisorPage() {
         
         {/* Full-Bleed Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
+          <Image
             src="/images/insurance-hero.jpg"
             alt="Preeyaporn Financial Advisor"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-[78%_center] lg:object-right brightness-105 contrast-[1.02] transition-all duration-700"
           />
           {/* Desktop Left Scrim */}
@@ -132,6 +195,7 @@ export default function InsuranceAdvisorPage() {
                 </a>
                 <a 
                   href="tel:0817726444" 
+                  onClick={() => trackTelClick('insurance_hero_desktop_tel')}
                   className="w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-white font-bold text-base border border-slate-700/80 backdrop-blur-md shadow-xs transition"
                 >
                   <PhoneCall className="w-5 h-5 text-sky-400" /> โทรปรึกษาด่วน
@@ -165,6 +229,7 @@ export default function InsuranceAdvisorPage() {
                 </a>
                 <a 
                   href="tel:0817726444" 
+                  onClick={() => trackTelClick('insurance_hero_mobile_tel')}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/80 active:bg-slate-800 text-white font-bold text-xs border border-slate-700/80 backdrop-blur-md shadow-xs transition"
                 >
                   <PhoneCall className="w-3.5 h-3.5 text-sky-400" /> โทรปรึกษาด่วน
@@ -342,6 +407,8 @@ export default function InsuranceAdvisorPage() {
                   <input 
                     type="text" 
                     required 
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     placeholder="เช่น คุณณัฐวุฒิ สิทธิโชค"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
                   />
@@ -350,7 +417,7 @@ export default function InsuranceAdvisorPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-300 font-semibold mb-1">เพศ *</label>
-                    <select className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-400">
+                    <select value={gender} onChange={(e) => setGender(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-400">
                       <option value="male">ชาย</option>
                       <option value="female">หญิง</option>
                     </select>
@@ -360,6 +427,8 @@ export default function InsuranceAdvisorPage() {
                     <input 
                       type="number" 
                       required 
+                      value={age}
+                      onChange={(e) => setAge(e.target.value)}
                       placeholder="เช่น 32"
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
                     />
@@ -371,6 +440,8 @@ export default function InsuranceAdvisorPage() {
                   <input 
                     type="tel" 
                     required 
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     placeholder="เช่น 081-xxx-xxxx"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
                   />
@@ -378,7 +449,7 @@ export default function InsuranceAdvisorPage() {
 
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">แผนความคุ้มครองที่สนใจเป็นพิเศษ</label>
-                  <select className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400">
+                  <select value={planInterest} onChange={(e) => setPlanInterest(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400">
                     <option value="health">ประกันสุขภาพเหมาจ่าย (5 - 30 ล้าน)</option>
                     <option value="critical">ประกันโรคร้ายแรง เจอ-จ่าย-จบ</option>
                     <option value="legacy">วางแผนมรดก & กองทุนลดหย่อนภาษี</option>
@@ -386,11 +457,18 @@ export default function InsuranceAdvisorPage() {
                   </select>
                 </div>
 
+                {submitError && (
+                  <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs font-semibold text-rose-200">
+                    {submitError}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-sky-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-sm sm:text-base shadow-xl shadow-sky-500/25 transition transform active:scale-95 mt-4"
+                  disabled={isSubmitting}
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-sky-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black text-sm sm:text-base shadow-xl shadow-sky-500/25 transition transform active:scale-95 mt-4 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  ขอรับตารางเบี้ยและข้อเสนอพิเศษฟรี
+                  {isSubmitting ? 'กำลังส่งข้อมูล...' : 'ขอรับตารางเบี้ยและข้อเสนอพิเศษฟรี'}
                 </button>
               </form>
             )}
@@ -403,7 +481,7 @@ export default function InsuranceAdvisorPage() {
         <div className="max-w-4xl mx-auto px-4 space-y-4">
           <p>© 2026 Preeyaporn MDRT Financial Advisor. All rights reserved.</p>
           <p className="text-[11px] text-slate-400">
-            🚀 ออกแบบและพัฒนาโดย <a href="https://line.me/R/ti/p/@fhu6688s?text=สนใจสร้างเว็บไซต์ตัวแทนประกันครับ" target="_blank" rel="noreferrer" className="text-sky-400 font-semibold underline hover:text-sky-300">SalesDesk AI</a> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
+            🚀 ออกแบบและพัฒนาโดย <TrackableLineButton href={buildSalesDeskLineUrl('สนใจสร้างเว็บไซต์ตัวแทนประกันครับ')} buttonName="insurance_footer_line" customParams={{ page_source: 'Demo: insurance-advisor' }} className="text-sky-400 font-semibold underline hover:text-sky-300">SalesDesk AI</TrackableLineButton> (ผู้เชี่ยวชาญด้านเว็บไซต์ & AI การตลาด)
           </p>
         </div>
       </footer>
@@ -412,6 +490,7 @@ export default function InsuranceAdvisorPage() {
       <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-4 py-2.5 flex items-center gap-3">
         <a 
           href="tel:0817726444" 
+          onClick={() => trackTelClick('insurance_mobile_bar_tel')}
           className="w-1/3 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5"
         >
           <PhoneCall className="w-3.5 h-3.5 text-sky-400" /> โทรปรึกษา

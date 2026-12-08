@@ -85,7 +85,7 @@ export default function SupperSurfaceBlogIndexPage() {
 
         {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {posts.map((post) => (
+          {posts.map((post, idx) => (
             <article
               key={post.id}
               className="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden hover:border-amber-500/40 transition group flex flex-col justify-between shadow-xl"
@@ -95,6 +95,7 @@ export default function SupperSurfaceBlogIndexPage() {
                   src={post.featuredImage}
                   alt={post.imageAlt}
                   fill
+                  priority={idx === 0}
                   className="object-cover group-hover:scale-105 transition duration-500"
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />

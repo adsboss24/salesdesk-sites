@@ -53,7 +53,7 @@ const PROJECTS: ShowcaseProject[] = [
     subtitle: 'Certified Mercedes-Benz & AMG Performance Specialist (TTC Motor)',
     desc: 'เซลเพจมาตรฐาน SalesDesk Salepage Architect ระดับ Ultra Luxury สำหรับที่ปรึกษายนตรกรรม Mercedes-Benz, Mercedes-AMG และ smart EV ถ่ายทอดความสง่างามด้วยภาพ 16:9 ดาร์กโหมดไร้ข้อความบดบังตัวรถ พร้อมระบบจองสิทธิ์ทดลองขับ Test Drive ถึงหน้าบ้าน แคตตาล็อกโมเดลยอดนิยม และแคมเปญข้อเสนอสุด Exclusive',
     image: '/images/benz/hero-benz.jpg',
-    url: '/ice-benz-ttc-ubon',
+    url: 'https://smart-ttc-motor-ubon.vercel.app/',
     accentColor: 'hover:border-amber-400/50',
     btnBg: 'bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-bold',
     features: [

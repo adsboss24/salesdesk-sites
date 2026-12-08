@@ -83,6 +83,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: metaDescription,
       images: [fullImageUrl],
     },
+    other: {
+      'article:publisher': 'https://www.facebook.com/salesdeskai/',
+    },
   };
 }
 
@@ -139,6 +142,7 @@ export default async function BlogPostPage({ params }: Props) {
           '@type': 'Organization',
           name: 'SalesDesk Sites',
           url: siteUrl,
+          sameAs: ['https://www.facebook.com/salesdeskai/'],
           logo: {
             '@type': 'ImageObject',
             url: `${siteUrl}/images/salesdesk-logo-square.png`,

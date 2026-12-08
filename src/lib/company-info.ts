@@ -18,5 +18,7 @@ export const COMPANY = {
   email: 'contact@salesdesk-ai.com',
   lineId: SALESDESK_LINE_ID,
   lineHref: buildSalesDeskLineUrl('สนใจบริการสร้างเว็บไซต์เซลเพจครับ'),
+  facebookUrl: 'https://www.facebook.com/salesdeskai/',
+  facebookName: 'SalesDesk AI',
   hours: 'ทุกวัน 24 ชั่วโมง (AI & ทีมวิศวกรผู้เชี่ยวชาญ)',
 };

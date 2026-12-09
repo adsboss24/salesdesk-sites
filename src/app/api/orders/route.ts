@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export interface OrderItem {
   id: string;
@@ -332,21 +333,119 @@ function buildLineFlexMessage(data: OrderSubmissionPayload) {
   };
 }
 
-export async function POST(request: Request) {
-  try {
-    const payload: OrderSubmissionPayload = await request.json();
+function toFiniteNumber(value: unknown, fallback = 0): number {
+  const num = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(num) && num >= 0 ? num : fallback;
+}
 
-    if (!payload.customerInfo?.name || !payload.customerInfo?.phone) {
+function toOptionalText(value: unknown, maxLen: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed.slice(0, maxLen) : undefined;
+}
+
+export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+  const rate = checkRateLimit(`orders:${clientIp}`, { limit: 10, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง' },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'รูปแบบข้อมูล JSON ไม่ถูกต้อง' },
+      { status: 400 }
+    );
+  }
+
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { error: 'ข้อมูลคำขอไม่ถูกต้อง' },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const payload = rawBody as Partial<OrderSubmissionPayload>;
+    const rawCustomer = payload.customerInfo;
+    const customerName = toOptionalText(rawCustomer?.name, 120) || '';
+    const customerPhone = toOptionalText(rawCustomer?.phone, 40) || '';
+
+    if (!customerName || !customerPhone) {
       return NextResponse.json(
         { error: 'กรุณากรอกชื่อและเบอร์โทรศัพท์ของผู้ติดต่อ' },
         { status: 400 }
       );
     }
 
-    const orderRecord = {
-      ...payload,
+    const cleanPhone = customerPhone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length < 8 || cleanPhone.length > 15) {
+      return NextResponse.json(
+        { error: 'กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (8-15 หลัก)' },
+        { status: 400 }
+      );
+    }
+
+    const orderType: OrderSubmissionPayload['orderType'] =
+      payload.orderType === 'rental' || payload.orderType === 'quotation' || payload.orderType === 'purchase'
+        ? payload.orderType
+        : 'quotation';
+
+    const sanitizedItems: OrderItem[] | undefined = Array.isArray(payload.items)
+      ? payload.items
+          .filter((item): item is OrderItem => Boolean(item && typeof item === 'object'))
+          .slice(0, 50)
+          .map((item) => ({
+            id: toOptionalText(item.id, 64) || 'item',
+            name: toOptionalText(item.name, 120) || 'สินค้า',
+            category: toOptionalText(item.category, 80) || '',
+            spec: toOptionalText(item.spec, 120),
+            size: toOptionalText(item.size, 40),
+            fabric: toOptionalText(item.fabric, 60),
+            unitPrice: toFiniteNumber(item.unitPrice, 0),
+            quantity: Math.max(1, Math.floor(toFiniteNumber(item.quantity, 1))),
+            unit: toOptionalText(item.unit, 32),
+          }))
+      : undefined;
+
+    const rawRental = payload.rentalDetails;
+    const sanitizedRental: RentalDetails | undefined =
+      orderType === 'rental' && rawRental && typeof rawRental === 'object'
+        ? {
+            contractTier: toOptionalText(rawRental.contractTier, 80) || '-',
+            twinRooms: Math.floor(toFiniteNumber(rawRental.twinRooms, 0)),
+            queenRooms: Math.floor(toFiniteNumber(rawRental.queenRooms, 0)),
+            kingRooms: Math.floor(toFiniteNumber(rawRental.kingRooms, 0)),
+            totalBeds: Math.floor(toFiniteNumber(rawRental.totalBeds, 0)),
+            monthlyTotal: toFiniteNumber(rawRental.monthlyTotal, 0),
+            depositTotal: toFiniteNumber(rawRental.depositTotal, 0),
+            buyEquivalentTotal: toFiniteNumber(rawRental.buyEquivalentTotal, 0),
+          }
+        : undefined;
+
+    const orderRecord: OrderSubmissionPayload = {
+      orderType,
+      quotationNumber: toOptionalText(payload.quotationNumber, 64) || 'N/A',
+      customerInfo: {
+        name: customerName,
+        phone: customerPhone,
+        businessName: toOptionalText(rawCustomer?.businessName, 160),
+        taxId: toOptionalText(rawCustomer?.taxId, 32),
+        address: toOptionalText(rawCustomer?.address, 400),
+        notes: toOptionalText(rawCustomer?.notes, 1000),
+      },
+      items: sanitizedItems,
+      rentalDetails: sanitizedRental,
+      totalItemCount: Math.floor(toFiniteNumber(payload.totalItemCount, 0)),
+      grandTotal: toFiniteNumber(payload.grandTotal, 0),
       submittedAt: new Date().toISOString(),
-      pageSource: payload.pageSource || 'tandj-bedding',
+      pageSource: toOptionalText(payload.pageSource, 120) || 'tandj-bedding',
     };
 
     console.log('[NEW B2B ORDER RECEIVED]', JSON.stringify(orderRecord, null, 2));
@@ -401,9 +500,9 @@ export async function POST(request: Request) {
       success: true,
       message: 'บันทึกคำสั่งซื้อและส่งการแจ้งเตือนเรียบร้อยแล้ว',
       data: {
-        quotationNumber: payload.quotationNumber,
-        grandTotal: payload.grandTotal,
-        customerName: payload.customerInfo.name,
+        quotationNumber: orderRecord.quotationNumber,
+        grandTotal: orderRecord.grandTotal,
+        customerName: orderRecord.customerInfo.name,
         lineNotified: Boolean(linePushResult?.ok),
       },
     });

@@ -5,9 +5,9 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
 
-    const title = searchParams.get("title") || "SalesDesk Sites | นวัตกรรมเซลเพจจิตวิทยา 16:9";
-    const category = searchParams.get("category") || "High-Converting Salepage";
-    const brand = searchParams.get("brand") || "SalesDesk AI";
+    const title = (searchParams.get("title") || "SalesDesk Sites | นวัตกรรมเซลเพจจิตวิทยา 16:9").slice(0, 120);
+    const category = (searchParams.get("category") || "High-Converting Salepage").slice(0, 40);
+    const brand = (searchParams.get("brand") || "SalesDesk AI").slice(0, 40);
 
     return new ImageResponse(
       (

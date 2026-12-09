@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next';
 import { fetchAllLivePosts } from '@/lib/posts';
 import { getAllSupperSurfacePosts } from '@/lib/supper-surface-posts';
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sites.salesdesk-ai.com';
   // 1. Static Core Landing & Hub Routes
@@ -112,5 +114,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...showcaseRoutes, ...authorRoutes, ...blogRoutes, ...supperSurfaceBlogRoutes];
+  return [
+    ...staticRoutes,
+    ...showcaseRoutes,
+    ...authorRoutes,
+    ...blogRoutes,
+    ...supperSurfaceBlogRoutes,
+  ];
 }

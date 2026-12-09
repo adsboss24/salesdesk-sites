@@ -5,8 +5,22 @@ import Stripe from 'stripe';
 export async function POST(request: Request) {
   const body = await request.text();
   const signature = request.headers.get('stripe-signature');
-
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+  if (!webhookSecret) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error('STRIPE_WEBHOOK_SECRET is not configured in production.');
+      return NextResponse.json(
+        { error: 'Webhook secret not configured' },
+        { status: 500 }
+      );
+    }
+  } else if (!signature) {
+    return NextResponse.json(
+      { error: 'Missing stripe-signature header' },
+      { status: 400 }
+    );
+  }
 
   let event: Stripe.Event;
 
@@ -14,13 +28,18 @@ export async function POST(request: Request) {
     if (webhookSecret && signature) {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
     } else {
-      // In development or when webhook secret is not yet set
-      event = JSON.parse(body) as Stripe.Event;
+      // Development fallback only when STRIPE_WEBHOOK_SECRET is unset
+      const parsed = JSON.parse(body) as Partial<Stripe.Event>;
+      if (!parsed || typeof parsed.type !== 'string') {
+        return NextResponse.json({ error: 'Invalid webhook payload' }, { status: 400 });
+      }
+      event = parsed as Stripe.Event;
     }
-  } catch (err: any) {
-    console.error('Webhook signature verification failed:', err.message);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Invalid payload';
+    console.error('Webhook signature verification failed:', message);
     return NextResponse.json(
-      { error: `Webhook Error: ${err.message}` },
+      { error: 'Webhook verification failed' },
       { status: 400 }
     );
   }

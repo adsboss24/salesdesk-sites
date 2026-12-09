@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export interface LeadSubmission {
   fullName: string;
@@ -209,21 +210,69 @@ function buildLineLeadFlexMessage(data: LeadSubmission) {
  * 1. LINE Messaging API Push Notification (Instant VIP alert to Boss/Admin)
  * 2. Fallback Webhook dispatch (LEAD_WEBHOOK_URL)
  */
-export async function POST(request: Request) {
-  try {
-    const body: LeadSubmission = await request.json();
+function sanitizeOptionalText(value: unknown, maxLen: number): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed.slice(0, maxLen) : undefined;
+}
 
-    if (!body.fullName || !body.phone) {
+export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+  const rate = checkRateLimit(`leads:${clientIp}`, { limit: 10, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง' },
+      { status: 429, headers: { 'Retry-After': String(Math.ceil((rate.resetAt - Date.now()) / 1000)) } }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: 'รูปแบบข้อมูล JSON ไม่ถูกต้อง' },
+      { status: 400 }
+    );
+  }
+
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { error: 'ข้อมูลคำขอไม่ถูกต้อง' },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const body = rawBody as Record<string, unknown>;
+    const fullName = typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) : '';
+
+    if (!fullName || !phone) {
       return NextResponse.json(
         { error: 'กรุณากรอกชื่อและเบอร์โทรศัพท์' },
         { status: 400 }
       );
     }
 
+    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    if (cleanPhone.length < 8 || cleanPhone.length > 15) {
+      return NextResponse.json(
+        { error: 'กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (8-15 หลัก)' },
+        { status: 400 }
+      );
+    }
+
     const leadRecord: LeadSubmission = {
-      ...body,
+      fullName,
+      phone,
+      modelInterest: sanitizeOptionalText(body.modelInterest, 160),
+      serviceType: sanitizeOptionalText(body.serviceType, 160),
+      location: sanitizeOptionalText(body.location, 200),
+      preferredDate: sanitizeOptionalText(body.preferredDate, 80),
+      notes: sanitizeOptionalText(body.notes, 1000),
+      pageSource: sanitizeOptionalText(body.pageSource, 160) || 'SalesDesk Sites',
       submittedAt: new Date().toISOString(),
-      pageSource: body.pageSource || 'SalesDesk Sites',
     };
 
     console.log('[NEW VIP LEAD RECEIVED]', JSON.stringify(leadRecord, null, 2));
@@ -281,9 +330,9 @@ export async function POST(request: Request) {
       success: true,
       message: 'บันทึกข้อมูลและส่งแจ้งเตือนเรียบร้อยแล้ว ที่ปรึกษาจะติดต่อกลับโดยเร็วที่สุด',
       data: {
-        fullName: body.fullName,
-        phone: body.phone,
-        modelInterest: body.modelInterest,
+        fullName: leadRecord.fullName,
+        phone: leadRecord.phone,
+        modelInterest: leadRecord.modelInterest,
         lineNotified,
       },
     });

@@ -169,7 +169,7 @@ export default function SandecoWineBarrelPage() {
       phone: formData.phone.trim(),
       serviceType: `สนใจถังไวน์ไม้โอ๊คฝรั่งเศส - ${formData.purpose}`,
       notes: `วัตถุประสงค์: ${formData.purpose} | ข้อความ: ${formData.message || '-'}`,
-      pageSource: 'Sandeco Visual Salepage (Direct Inquiry)',
+      pageSource: "Sun d'koh Visual Salepage (Direct Inquiry)",
       submittedAt: new Date().toISOString(),
     };
 
@@ -260,8 +260,8 @@ export default function SandecoWineBarrelPage() {
               <Wine className="w-5 h-5 sm:w-6 sm:h-6 text-amber-200" />
             </div>
             <div className="shrink-0">
-              <div className="text-xs sm:text-sm font-black tracking-wider text-amber-300 uppercase whitespace-nowrap">
-                SANDECO THAILAND
+              <div className="text-xs sm:text-sm font-black tracking-wider text-amber-300 whitespace-nowrap">
+                Sun d&apos;koh Thailand
               </div>
               <div className="text-[11px] text-stone-400 font-light flex items-center gap-1 whitespace-nowrap">
                 <span>บจก. ซันเดโก</span>
@@ -1134,7 +1134,7 @@ export default function SandecoWineBarrelPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
             <div>
               <div className="text-base font-bold text-amber-400 tracking-wider">
-                SANDECO THAILAND CO., LTD.
+                Sun d&apos;koh Thailand Co., Ltd.
               </div>
               <div className="text-xs text-stone-400 mt-0.5">
                 ผู้นำเข้าถังไวน์ไม้โอ๊คฝรั่งเศส Bordeaux 225L คุณภาพคัดเกรดพรีเมียม

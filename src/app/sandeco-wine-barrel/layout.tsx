@@ -16,7 +16,8 @@ export const metadata: Metadata = {
     'เฟอร์นิเจอร์ถังไวน์',
     'ถังไวน์ 225 ลิตร',
     'ซันเดโก',
-    'Sandeco Thailand',
+    "Sun d'koh",
+    "Sun d'koh Thailand",
   ],
   alternates: {
     canonical: 'https://sites.salesdesk-ai.com/sandeco-wine-barrel',

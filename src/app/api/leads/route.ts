@@ -278,7 +278,9 @@ export async function POST(request: Request) {
     console.log('[NEW VIP LEAD RECEIVED]', JSON.stringify(leadRecord, null, 2));
 
     // 1. Dispatch LINE Messaging API Push Notification (route per client when configured)
-    const isSandecoLead = (leadRecord.pageSource || '').toLowerCase().includes('sandeco');
+    const isSandecoLead = ['sandeco', "sun d'koh"].some((k) =>
+      (leadRecord.pageSource || '').toLowerCase().includes(k)
+    );
     const lineChannelAccessToken = isSandecoLead
       ? process.env.SANDECO_LINE_CHANNEL_ACCESS_TOKEN || process.env.LINE_CHANNEL_ACCESS_TOKEN
       : process.env.LINE_CHANNEL_ACCESS_TOKEN;
